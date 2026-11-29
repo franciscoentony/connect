@@ -3,4 +3,11 @@ export default {
   testTimeout: 30000,
   // As suítes compartilham o mesmo servidor e o mesmo banco.
   maxWorkers: 1,
+  extensionsToTreatAsEsm: [".ts"],
+  transform: {
+    "^.+\\.ts$": [
+      "@swc/jest",
+      { jsc: { parser: { syntax: "typescript" }, target: "es2022" } },
+    ],
+  },
 };

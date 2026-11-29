@@ -3,6 +3,14 @@ import pool, { query } from "infra/database";
 import { ErroDeNegocio } from "@/lib/erros";
 import { urlDaFotoDoPerfil, urlDaFotoDaOng } from "@/lib/imagem";
 
+interface DadosValidacao {
+  tipo: string;
+  email: string;
+  nome: string;
+  senha: string;
+  cnpj: string | number;
+}
+
 // Quanto maior, mais lento (e mais difícil de quebrar) é o hash da senha.
 const CUSTO_DO_HASH = 12;
 
@@ -19,7 +27,7 @@ const ERRO_VALOR_DUPLICADO = "23505";
 
 // ---------- login ----------
 
-export async function autenticar(dados) {
+export async function autenticar(dados: DadosValidacao) {
   const email = normalizarEmail(dados?.email);
   const senha = String(dados?.senha ?? "");
 
@@ -45,7 +53,7 @@ export async function autenticar(dados) {
 }
 
 // Dados do usuário logado: login (tabela usuario) + perfil (tabela ong ou doador).
-export async function buscarUsuarioPorId(id) {
+export async function buscarUsuarioPorId(id: string | number) {
   const result = await query(
     "SELECT id_usuario, email, tipo, criado_em FROM usuario WHERE id_usuario = $1",
     [id],
@@ -93,7 +101,10 @@ export async function buscarUsuarioPorId(id) {
 // - ONG: nome, descrição, site e contato.
 // Os campos não enviados continuam iguais.
 // E-mail e CNPJ identificam a conta; mudá-los exige outra verificação.
-export async function atualizarPerfil(sessao, dados) {
+export async function atualizarPerfil(
+  sessao: { id_usuario: string; tipo: string },
+  dados: Record<string, any>,
+) {
   const veioNome = dados?.nome !== undefined;
 
   if (sessao.tipo === "doador") {
@@ -145,7 +156,7 @@ export async function atualizarPerfil(sessao, dados) {
 
 // Página pública de uma ONG: só dados que qualquer pessoa pode ver.
 // (O CNPJ é público na Receita Federal e ajuda o doador a confiar na ONG.)
-export async function buscarOngPublica(id) {
+export async function buscarOngPublica(id: string | number) {
   const result = await query(
     `SELECT ong.id_usuario AS id_ong, ong.nome, ong.cnpj, ong.descricao,
             ong.site, ong.contato, usuario.criado_em,
@@ -171,14 +182,14 @@ export async function buscarOngPublica(id) {
 
 // ---------- cadastro ----------
 
-function normalizarEmail(email) {
+function normalizarEmail(email: string) {
   return String(email ?? "")
     .trim()
     .toLowerCase();
 }
 
-function validarNome(valor) {
-  const nome = String(valor ?? "").trim();
+function validarNome(valor: string) {
+  const nome: string = String(valor ?? "").trim();
   if (nome.length < 2 || nome.length > 150) {
     throw new ErroDeNegocio("nome deve ter entre 2 e 150 caracteres");
   }
@@ -186,7 +197,11 @@ function validarNome(valor) {
 }
 
 // Texto opcional: vazio vira null (apaga o que estava salvo).
-function validarTextoOpcional(valor, maximo, nomeDoCampo) {
+function validarTextoOpcional(
+  valor: unknown,
+  maximo: number,
+  nomeDoCampo: string,
+) {
   const texto = String(valor ?? "").trim();
   if (texto === "") {
     return null;
@@ -202,7 +217,7 @@ function validarTextoOpcional(valor, maximo, nomeDoCampo) {
 // Aceita "amigos.org.br" ou "https://amigos.org.br" (sem "https://", ele é
 // adicionado). Só aceita endereços http/https: o site vira um link na página
 // pública, e um link "javascript:..." executaria código de quem clicasse.
-function validarSite(valor) {
+function validarSite(valor: unknown) {
   let texto = String(valor ?? "").trim();
   if (texto === "") {
     return null;
@@ -226,7 +241,7 @@ function validarSite(valor) {
   return texto;
 }
 
-function validar(dados) {
+function validar(dados: DadosValidacao) {
   const tipo = dados?.tipo;
   const email = normalizarEmail(dados?.email);
   const senha = String(dados?.senha ?? "");
@@ -260,7 +275,7 @@ function validar(dados) {
 }
 
 // Cria o usuário (e-mail, senha, tipo) e o perfil dele (tabela ong ou doador).
-export async function criarUsuario(dados) {
+export async function criarUsuario(dados: DadosValidacao) {
   const { tipo, email, senha, nome, cnpj } = validar(dados);
   const senhaHash = await bcrypt.hash(senha, CUSTO_DO_HASH);
 
@@ -317,7 +332,13 @@ export async function criarUsuario(dados) {
 // real, que a própria ONG validou, e não expõe nenhum doador (LGPD).
 //
 // Uso: await listarOngsEmDestaque(8) -> [{ id_ong, nome, foto_url, doacoes_confirmadas }]
-export async function listarOngsEmDestaque(limite) {
+interface TipoOngsDestaque {
+  id_ong: string | number;
+  nome: string;
+  foto_url?: null;
+  doacoes_confirmadas?: number;
+}
+export async function listarOngsEmDestaque(limite: TipoOngsDestaque) {
   const result = await query(
     `SELECT ong.id_usuario AS id_ong, ong.nome,
             foto_usuario.atualizado_em AS foto_atualizada_em,
@@ -334,7 +355,7 @@ export async function listarOngsEmDestaque(limite) {
     [limite],
   );
 
-  return result.rows.map((linha) => {
+  return result.rows.map((linha: any) => {
     let fotoUrl = null;
     if (linha.foto_atualizada_em) {
       fotoUrl = urlDaFotoDaOng(linha.id_ong, linha.foto_atualizada_em);

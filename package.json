@@ -34,6 +34,8 @@
     "swagger-ui-react": "^5.33.1"
   },
   "devDependencies": {
+    "@swc/core": "^1.16.22",
+    "@swc/jest": "^0.2.39",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
