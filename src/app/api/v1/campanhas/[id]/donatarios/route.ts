@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import {
   listarDonatariosDaCampanha,
   vincularDonatario,
-} from "@/models/donatario.js";
-import { exigirUsuario } from "@/lib/sessao.js";
-import { responderErro } from "@/lib/erros.js";
-import { lerJson, lerId, lerPaginacao } from "@/lib/requisicao.js";
+} from "@/models/donatario";
+import { exigirUsuario } from "@/lib/sessao";
+import { responderErro } from "@/lib/erros";
+import { lerJson, lerId, lerPaginacao } from "@/lib/requisicao";
 
 // donatários vinculados à campanha
 export async function GET(request, { params }) {

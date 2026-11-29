@@ -3,11 +3,11 @@ import Button from "@/(components)/ui/Button";
 import CampaignCard from "@/(components)/ui/CampaignCard";
 import PaginacaoLinks from "@/(components)/ui/PaginacaoLinks";
 import BuscaCampanhas from "@/(components)/ui/BuscaCampanhas";
-import { buscarOngPublica } from "@/models/usuarios.js";
-import { listarCampanhas } from "@/models/campanha.js";
-import { contarContribuidoresDaOng } from "@/models/doacao.js";
-import { ehIdValido } from "@/lib/requisicao.js";
-import { formatarCnpj } from "@/lib/formatar.js";
+import { buscarOngPublica } from "@/models/usuarios";
+import { listarCampanhas } from "@/models/campanha";
+import { contarContribuidoresDaOng } from "@/models/doacao";
+import { ehIdValido } from "@/lib/requisicao";
+import { formatarCnpj } from "@/lib/formatar";
 
 // Página pública da ONG: /ongs/12?busca=natal&pagina=2
 // Layout do Figma "Página da ONG": faixa verde, foto, nome, CNPJ, descrição,

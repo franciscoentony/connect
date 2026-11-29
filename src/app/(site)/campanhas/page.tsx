@@ -8,7 +8,7 @@ import {
 import CampaignCard from "@/(components)/ui/CampaignCard";
 import PaginacaoLinks from "@/(components)/ui/PaginacaoLinks";
 import BuscaCampanhas from "@/(components)/ui/BuscaCampanhas";
-import { listarCampanhas } from "@/models/campanha.js";
+import { listarCampanhas } from "@/models/campanha";
 
 // Campanhas: /campanhas?busca=natal&pagina=2
 // Todas as campanhas ATIVAS, de todas as ONGs, com busca por título.
@@ -42,7 +42,7 @@ export default async function Campanhas({ searchParams }) {
   const { total, total_paginas } = campanhas.paginacao;
 
   // a paginação precisa manter a busca no endereço
-  let caminho = "/campanhas";
+  let caminho: string = "/campanhas";
   if (textoBuscado) {
     caminho = `/campanhas?busca=${encodeURIComponent(textoBuscado)}`;
   }

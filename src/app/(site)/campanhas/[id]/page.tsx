@@ -18,13 +18,13 @@ import {
   listarLocais,
   campanhaTerminou,
   hojeNoBrasil,
-} from "@/models/campanha.js";
-import { listarMetodos, contarDoacoesConfirmadas } from "@/models/doacao.js";
-import { listarFotosDaCampanha } from "@/models/foto.js";
-import { buscarOngPublica } from "@/models/usuarios.js";
-import { lerSessao } from "@/lib/sessao.js";
-import { ehIdValido } from "@/lib/requisicao.js";
-import { formatarCnpj, formatarData, diasAte } from "@/lib/formatar.js";
+} from "@/models/campanha";
+import { listarMetodos, contarDoacoesConfirmadas } from "@/models/doacao";
+import { listarFotosDaCampanha } from "@/models/foto";
+import { buscarOngPublica } from "@/models/usuarios";
+import { lerSessao } from "@/lib/sessao";
+import { ehIdValido } from "@/lib/requisicao";
+import { formatarCnpj, formatarData, diasAte } from "@/lib/formatar";
 
 // Página de detalhe da campanha: /campanhas/12
 // É um componente de servidor: busca os dados direto nos models do backend,
@@ -38,7 +38,7 @@ const STATUS = {
   cancelada: "Cancelada",
 };
 
-function reais(valor) {
+function reais(valor: Number) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
