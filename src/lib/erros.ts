@@ -6,7 +6,8 @@ import { NextResponse } from "next/server";
 // Uso: throw new ErroDeNegocio("campanha não encontrada", 404);
 // Sem status, vale 400 (Bad Request).
 export class ErroDeNegocio extends Error {
-  constructor(mensagem, status = 400) {
+  status: number;
+  constructor(mensagem: string, status = 400) {
     super(mensagem);
     this.status = status;
   }

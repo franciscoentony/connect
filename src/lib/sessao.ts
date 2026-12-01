@@ -2,6 +2,8 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { ErroDeNegocio } from "@/lib/erros";
 
+import type { Sessao, TipoUsuario } from "@/types/dominio";
+
 // Como funciona o login:
 // 1. Depois de conferir a senha, criamos um "token" (JWT) com o id e o tipo
 //    do usuário, assinado com o JWT_SECRET do .env.
@@ -47,7 +49,7 @@ export async function encerrarSessao() {
 }
 
 // Devolve { id_usuario, tipo } de quem está logado, ou null.
-export async function lerSessao() {
+export async function lerSessao(): Promise<Sessao | null> {
   const cookiesDaRequisicao = await cookies();
   const cookie = cookiesDaRequisicao.get(NOME_COOKIE);
   if (!cookie) {
@@ -56,7 +58,7 @@ export async function lerSessao() {
   return verificarToken(cookie.value);
 }
 
-export async function verificarToken(token) {
+export async function verificarToken(token: string) {
   const chave = chaveSecreta();
   try {
     const { payload } = await jwtVerify(token, chave, {
@@ -74,7 +76,9 @@ export async function verificarToken(token) {
 //
 // Para uma ONG, sessao.id_usuario também é o id da ONG (a tabela ong usa
 // id_usuario como chave primária).
-export async function exigirUsuario(tipoExigido) {
+export async function exigirUsuario(
+  tipoExigido?: TipoUsuario,
+): Promise<Sessao> {
   const sessao = await lerSessao();
   if (!sessao) {
     throw new ErroDeNegocio("não autenticado", 401);
