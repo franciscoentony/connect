@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { verificarToken } from "@/lib/sessao";
 
 const TELAS_DE_AUTENTICACAO = ["/entrar", "/criar-conta"];
 
-export async function proxy(request) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const token = request.cookies.get("sessao")?.value;
