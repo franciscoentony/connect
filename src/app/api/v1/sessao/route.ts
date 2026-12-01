@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { autenticar, buscarUsuarioPorId } from "@/models/usuarios";
 import { iniciarSessao, encerrarSessao, exigirUsuario } from "@/lib/sessao";
 import { responderErro, ErroDeNegocio } from "@/lib/erros";
 import { lerJson } from "@/lib/requisicao";
 
 // login
-export async function POST(request) {
+export async function POST(request: NextRequest) {
   try {
     const dados = await lerJson(request);
     const usuario = await autenticar(dados);

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   listarDonatariosDaCampanha,
   vincularDonatario,
@@ -8,7 +8,10 @@ import { responderErro } from "@/lib/erros";
 import { lerJson, lerId, lerPaginacao } from "@/lib/requisicao";
 
 // donatários vinculados à campanha
-export async function GET(request, { params }) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);
@@ -26,7 +29,10 @@ export async function GET(request, { params }) {
 }
 
 // vincula: { "id_donatario": 5 }
-export async function POST(request, { params }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);

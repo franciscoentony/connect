@@ -1,11 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { criarDoacao, listarDoacoesDaCampanha } from "@/models/doacao";
 import { exigirUsuario } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
 import { lerJson, lerId, lerPaginacao } from "@/lib/requisicao";
 
 // doador faz uma doação para a campanha
-export async function POST(request, { params }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);
@@ -19,7 +22,10 @@ export async function POST(request, { params }) {
 }
 
 // ONG dona lista as doações recebidas pela campanha
-export async function GET(request, { params }) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);

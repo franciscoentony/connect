@@ -1,11 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { desvincularDonatario } from "@/models/donatario";
 import { exigirUsuario } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
 import { lerId } from "@/lib/requisicao";
 
 // desvincula o donatário da campanha
-export async function DELETE(_request, { params }) {
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string; idDonatario: string }> },
+) {
   try {
     const sessao = await exigirUsuario("ong");
     const { id, idDonatario } = await params;

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   buscarFotoDoPerfil,
   salvarFotoDoPerfil,
@@ -25,7 +25,7 @@ export async function GET() {
 
 // Envia ou troca a foto. Corpo: formulário (multipart) com o campo "foto".
 // Responde com o usuário atualizado (com a nova "foto_url").
-export async function PUT(request) {
+export async function PUT(request: NextRequest) {
   try {
     const sessao = await exigirUsuario();
     const foto = await lerFoto(request);

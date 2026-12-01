@@ -1,10 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { removerLocal } from "@/models/campanha";
 import { exigirUsuario } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
 import { lerId } from "@/lib/requisicao";
 
-export async function DELETE(_request, { params }) {
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string; idLocal: string }> },
+) {
   try {
     const sessao = await exigirUsuario("ong");
     const { id, idLocal } = await params;

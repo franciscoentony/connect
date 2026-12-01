@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { listarCampanhas, criarCampanha } from "@/models/campanha";
 import { exigirUsuario } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
@@ -7,7 +8,7 @@ import { lerJson, lerId, lerPaginacao } from "@/lib/requisicao";
 // GET /campanhas              -> campanhas ativas de todas as ONGs (público)
 // GET /campanhas?ong=5        -> campanhas ativas da ONG 5 (público)
 // GET /campanhas?minhas=true  -> todas as campanhas da ONG logada, até rascunhos
-export async function GET(request) {
+export async function GET(request: NextRequest) {
   try {
     const params = request.nextUrl.searchParams;
     const paginacao = lerPaginacao(request);
@@ -27,7 +28,7 @@ export async function GET(request) {
   }
 }
 
-export async function POST(request) {
+export async function POST(request: NextRequest) {
   try {
     const sessao = await exigirUsuario("ong");
     const dados = await lerJson(request);

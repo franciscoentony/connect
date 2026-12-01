@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { criarDonatario, listarDonatarios } from "@/models/donatario";
 import { exigirUsuario } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
 import { lerJson, lerPaginacao } from "@/lib/requisicao";
 
 // donatários da ONG logada
-export async function GET(request) {
+export async function GET(request: NextRequest) {
   try {
     const sessao = await exigirUsuario("ong");
     const paginacao = lerPaginacao(request);
@@ -16,7 +16,7 @@ export async function GET(request) {
   }
 }
 
-export async function POST(request) {
+export async function POST(request: NextRequest) {
   try {
     const sessao = await exigirUsuario("ong");
     const dados = await lerJson(request);

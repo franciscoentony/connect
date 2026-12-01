@@ -1,16 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { obterCampanhaVisivel } from "@/models/campanha";
-import {
-  listarFotosDaCampanha,
-  adicionarFotoNaCampanha,
-} from "@/models/foto";
+import { listarFotosDaCampanha, adicionarFotoNaCampanha } from "@/models/foto";
 import { exigirUsuario, lerSessao } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
 import { lerId } from "@/lib/requisicao";
 import { lerFoto } from "@/lib/imagem";
 
 // Galeria da campanha. A primeira foto da lista é a capa.
-export async function GET(_request, { params }) {
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);
@@ -27,7 +27,10 @@ export async function GET(_request, { params }) {
 }
 
 // Adiciona uma foto. Corpo: formulário (multipart) com o campo "foto".
-export async function POST(request, { params }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);

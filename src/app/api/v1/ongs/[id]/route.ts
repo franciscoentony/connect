@@ -1,10 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { buscarOngPublica } from "@/models/usuarios";
 import { responderErro } from "@/lib/erros";
 import { lerId } from "@/lib/requisicao";
 
 // Página pública da ONG. As campanhas dela ficam em GET /api/v1/campanhas?ong={id}.
-export async function GET(_request, { params }) {
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idOng = lerId(id);

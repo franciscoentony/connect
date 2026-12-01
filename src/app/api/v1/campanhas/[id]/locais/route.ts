@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   obterCampanhaVisivel,
   listarLocais,
@@ -8,7 +8,10 @@ import { exigirUsuario, lerSessao } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
 import { lerJson, lerId } from "@/lib/requisicao";
 
-export async function GET(_request, { params }) {
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);
@@ -24,7 +27,10 @@ export async function GET(_request, { params }) {
   }
 }
 
-export async function POST(request, { params }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idCampanha = lerId(id);
