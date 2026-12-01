@@ -169,19 +169,28 @@ export default async function Home() {
           ) : (
             <>
               <div className="grid grid-cols-1 justify-items-center gap-4 mt-12 mb-5 lg:grid-cols-2 2xl:grid-cols-3">
-                {campanhas.itens.map((campanha) => {
-                  return (
-                    <CampaignCard
-                      key={campanha.id_campanha}
-                      titulo={campanha.titulo}
-                      ong={campanha.ong_nome}
-                      arrecadado={Number(campanha.arrecadado)}
-                      meta={campanha.meta ? Number(campanha.meta) : null}
-                      imagem={campanha.capa_url}
-                      href={`/campanhas/${campanha.id_campanha}`}
-                    />
-                  );
-                })}
+                {campanhas.itens.map(
+                  (campanha: {
+                    id_campanha: string;
+                    titulo: string;
+                    ong_nome: string;
+                    arrecadado: number;
+                    meta: number;
+                    capa_url?: string;
+                  }) => {
+                    return (
+                      <CampaignCard
+                        key={campanha.id_campanha}
+                        titulo={campanha.titulo}
+                        ong={campanha.ong_nome}
+                        arrecadado={Number(campanha.arrecadado)}
+                        meta={campanha.meta ? Number(campanha.meta) : null}
+                        imagem={campanha.capa_url}
+                        href={`/campanhas/${campanha.id_campanha}`}
+                      />
+                    );
+                  },
+                )}
               </div>
               <div className="flex justify-center">
                 <Link href="/campanhas">
