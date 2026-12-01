@@ -332,13 +332,8 @@ export async function criarUsuario(dados: DadosValidacao) {
 // real, que a própria ONG validou, e não expõe nenhum doador (LGPD).
 //
 // Uso: await listarOngsEmDestaque(8) -> [{ id_ong, nome, foto_url, doacoes_confirmadas }]
-interface TipoOngsDestaque {
-  id_ong: string | number;
-  nome: string;
-  foto_url?: null;
-  doacoes_confirmadas?: number;
-}
-export async function listarOngsEmDestaque(limite: TipoOngsDestaque) {
+
+export async function listarOngsEmDestaque(limite: number) {
   const result = await query(
     `SELECT ong.id_usuario AS id_ong, ong.nome,
             foto_usuario.atualizado_em AS foto_atualizada_em,
