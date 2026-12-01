@@ -1,5 +1,6 @@
 import { Manrope } from "next/font/google";
 import "./globals.css";
+import type { LayoutRoot } from "@/types/pageTypes";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
@@ -13,7 +14,7 @@ config.autoAddCss = false;
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"], // só Regular a Bold
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata = {
@@ -21,7 +22,7 @@ export const metadata = {
   description: "Connect",
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: LayoutRoot) {
   return (
     <html lang="pt-br" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
