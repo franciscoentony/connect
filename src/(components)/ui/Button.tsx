@@ -1,5 +1,6 @@
 "use client";
 
+import { TypeButton, TamanhosButton, VariantesButton } from "@/types/pageTypes";
 import { Button as HeroButton } from "@heroui/react";
 
 // Botão do Design System, feito com o Button do HeroUI.
@@ -28,7 +29,7 @@ const VARIANTES = {
     className:
       "[--button-bg:var(--danger-100)] [--button-bg-hover:var(--danger-100)] [--button-bg-pressed:var(--danger-100)] [--button-fg:var(--danger-500)]",
   },
-};
+} as const;
 
 const TAMANHOS = {
   medio: "h-auto px-7 py-3.5 text-base",
@@ -37,13 +38,13 @@ const TAMANHOS = {
 
 export default function Button({
   children,
-  variante = "primario",
-  tamanho = "medio",
+  variante = VariantesButton.primario,
+  tamanho = TamanhosButton.medio,
   larguraTotal = false,
   onClick,
   className = "",
   ...props
-}) {
+}: TypeButton) {
   const v = VARIANTES[variante];
   return (
     <HeroButton
