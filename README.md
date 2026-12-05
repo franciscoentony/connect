@@ -1,3 +1,5 @@
+![Banner](docs/assets/banner-connect.png)
+
 # Connect
 
 > O Connect é um sistema de gerenciamento de doações que conecta doadores a campanhas de arrecadação, com ONGs servindo como ponte. Ele elimina o receio que pessoas podem ter ao quererem doar itens aos necessitados e se sentirem vítimas de exploração.
@@ -52,12 +54,12 @@ Com o objetivo de eliminar o receio de pessoas para doar itens aos necessitados,
 
 ## Tecnologias Utilizadas
 
-| Camada         | Tecnologia                                |
-| -------------- | ----------------------------------------- |
-| Front-end      | Next.JS / React.js / TailwindCSS / HeroUI |
-| API            | Node.js / NextApi / JWT / Cors            |
-| Banco de Dados | PostgreSQL                                |
-| Infraestrutura | Docker / Vercel                           |
+| Camada         | Tecnologia                                                                   |
+| -------------- | ---------------------------------------------------------------------------- |
+| Front-end      | Next.JS / React.js / TailwindCSS / HeroUI                                    |
+| API            | Route Handlers do Next.js / bycript / jose (JWT) / node-pg-migrate / Swagger |
+| Banco de Dados | PostgreSQL                                                                   |
+| Infraestrutura | Docker / Vercel                                                              |
 
 ## Pré-requisitos
 
@@ -157,12 +159,9 @@ Distribuído sob a licença MIT. Veja [LICENSE](LICENSE) para mais informações
 
 ## Autores
 
-<!-- TODO: adicionar nome, GitHub e/ou LinkedIn de cada integrante do projeto -->
-
 - [Francisco Entony](https://github.com/franciscoentony)
 
 ## Contato
 
-<!-- TODO: adicionar canais de contato reais (e-mail, Discord, LinkedIn etc.) -->
-
 Dúvidas ou sugestões? Abra uma [issue](https://github.com/franciscoentony/connect/issues) ou entre em contato por [e-mail](franciscoentonydev@gmail.com)
+Linkedin: [Acesse meu Linkedin](https://www.linkedin.com/in/franciscoentony)
