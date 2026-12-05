@@ -4,20 +4,22 @@
 
 ## Índice
 
-- [Sobre o Projeto](#sobre-o-projeto)
-- [Funcionalidades](#funcionalidades)
-- [Demonstração](#demonstração)
-- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
-- [Pré-requisitos](#pré-requisitos)
-- [Instalação](#instalação)
-- [Como Usar](#como-usar)
-- [Estrutura do Projeto](#estrutura-do-projeto)
-- [Testes](#testes)
-- [Roadmap](#roadmap)
-- [Como Contribuir](#-como-contribuir)
-- [Licença](#-licença)
-- [Autores](#autores)
-- [Contato](#contato)
+- [Connect](#connect)
+  - [Índice](#índice)
+  - [Sobre o Projeto](#sobre-o-projeto)
+  - [Funcionalidades](#funcionalidades)
+  - [Demonstração](#demonstração)
+  - [Tecnologias Utilizadas](#tecnologias-utilizadas)
+  - [Pré-requisitos](#pré-requisitos)
+  - [Instalação](#instalação)
+  - [Como Usar](#como-usar)
+  - [Estrutura do Projeto](#estrutura-do-projeto)
+  - [Testes](#testes)
+  - [Roadmap](#roadmap)
+  - [Como Contribuir](#como-contribuir)
+  - [Licença](#licença)
+  - [Autores](#autores)
+  - [Contato](#contato)
 
 ## Sobre o Projeto
 
@@ -25,34 +27,37 @@ Com o objetivo de eliminar o receio de pessoas para doar itens aos necessitados,
 
 ## Funcionalidades
 
-- [ ] Criar Conta
-- [ ] Efetuar Login
-- [ ] Cadastro como ONG ou Instituição
-- [ ] Cadastro como Doador Individual
-- [ ] Cadastro de Nova Campanha Através de Contas do Tipo ONG ou Instituição
-- [ ] Realizar Doação Para Uma Campanha
-- [ ] Exibir Perfis
-- [ ] Alterar Conta
+- [x] Criar Conta
+- [x] Efetuar Login
+- [ ] Cadastro como ONG ou Instituição (falta a validação de CNPJ)
+- [x] Cadastro como Doador Individual
+- [x] Cadastro de Nova Campanha Através de Contas do Tipo ONG ou Instituição
+- [ ] Realizar Doação Para Uma Campanha (falta integrar gateway de pagamento para contabilizar com métricas reais)
+- [x] Exibir Perfis
+- [x] Alterar Conta
 - [ ] Criador da Campanha Pode Realizar Atualizações Sobre Andamento da Campanha
-- [ ] Conta do Tipo ONG ou Instituição Terá Painel Dashboard Com Gráficos para Exibir Dados Sobre a(s) Campanha(s)
+- [x] Conta do Tipo ONG ou Instituição Terá Painel Dashboard Com Gráficos para Exibir Dados Sobre a(s) Campanha(s)
 - [ ] Contatar Criador de Determinada Campanha
 
 ## Demonstração
 
 <!-- TODO: substituir pelos assets reais do projeto (GIF, screenshots ou link de deploy) -->
 
-![Screenshot](docs/assets/screenshot.png)
+![Screenshot](docs/assets/screens/homepage-connect.png)
+![Screenshot](docs/assets/screens/campanhas-connect.png)
+![Screenshot](docs/assets/screens/detalhe-campanha-connect.png)
+![Screenshot](docs/assets/screens/detalhe-dashboard-connect.png)
 
-🔗 [Acesse a demo online](https://exemplo.com)
+🔗 [Acesse a demo online](https://connect-ecru-one.vercel.app/)
 
 ## Tecnologias Utilizadas
 
 | Camada         | Tecnologia                                |
 | -------------- | ----------------------------------------- |
 | Front-end      | Next.JS / React.js / TailwindCSS / HeroUI |
-| Back-end       | Node.js / Express.js / JWT / Cors         |
+| API            | Node.js / NextApi / JWT / Cors            |
 | Banco de Dados | PostgreSQL                                |
-| Infraestrutura | Docker / Cloudflare / Vercel              |
+| Infraestrutura | Docker / Vercel                           |
 
 ## Pré-requisitos
 
@@ -96,15 +101,34 @@ Por padrão, a aplicação estará disponível em `http://localhost:3000`.
 
 ```
 connect/
+├── .claude/            # Definição de skills e agents
+├── .impaccable/        # Definição de regras de layout / design e revisor baseado na ideia central do projeto
 ├── src/                # Código-fonte da aplicação
 ├── docs/               # Documentação técnica (arquitetura, API, requisitos)
+├── infra/              #  Configuração e criação do Database, migrations e compose.yaml
+├── public/             # Assets do projeto (logo e variantes, artes...)
 ├── tests/              # Testes automatizados
 ├── .github/            # Templates de issues, PRs e workflows CI/CD
 ├── .env.example        # Exemplo de variáveis de ambiente
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
+├── .dockerignore
+├── .env.example
+├── .gitignore
+├── .nvmrc
+├── .prettierignore
+├── CLAUDE.md
+├── DESIGN.md
+├── jest.config.js
+├── jsconfig.json
+├── next.config.mjs
+├── package-lock.json
+├── package.json
+├── postcss.config.mjs
+├── PRODUCT.md
 └── README.md
+
 ```
 
 ## Testes
@@ -119,7 +143,7 @@ npm run test:watch      # Roda os testes continuamente
 - [x] MVP funcional
 - [ ] Cobertura completa de testes automatizados
 - [ ] Suporte a múltiplos idiomas
-- [ ] Deploy em produção
+- [x] Deploy em produção
 
 Veja as [issues abertas](https://github.com/franciscoentony/connect/issues) para propostas e melhorias futuras.
 
@@ -141,4 +165,4 @@ Distribuído sob a licença MIT. Veja [LICENSE](LICENSE) para mais informações
 
 <!-- TODO: adicionar canais de contato reais (e-mail, Discord, LinkedIn etc.) -->
 
-Dúvidas ou sugestões? Abra uma [issue](https://github.com/franciscoentony/connect/issues) ou entre em contato por [e-mail](mailto:contato@exemplo.com).
+Dúvidas ou sugestões? Abra uma [issue](https://github.com/franciscoentony/connect/issues) ou entre em contato por [e-mail](franciscoentonydev@gmail.com)
