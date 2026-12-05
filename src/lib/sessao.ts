@@ -24,7 +24,7 @@ function chaveSecreta() {
   return new TextEncoder().encode(segredo);
 }
 
-export async function iniciarSessao(usuario) {
+export async function iniciarSessao(usuario: Sessao) {
   // Cada linha encadeada adiciona uma informação ao token:
   const token = await new SignJWT({ tipo: usuario.tipo }) // dado extra: o tipo
     .setProtectedHeader({ alg: "HS256" }) // algoritmo de assinatura
