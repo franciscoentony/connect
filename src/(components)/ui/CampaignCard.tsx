@@ -3,6 +3,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart, faShareFromSquare } from "@fortawesome/free-solid-svg-icons";
 import Chip from "@/(components)/ui/Chip";
 import Button from "@/(components)/ui/Button";
+import { StatusCampanha, TypeCampaingCard } from "@/types/pageTypes";
+import { VariantesButton } from "@/types/pageTypes";
 
 // Card da lista de campanhas (Início e página da ONG).
 // Os campos batem com o que a API devolve em GET /api/v1/campanhas.
@@ -14,7 +16,7 @@ import Button from "@/(components)/ui/Button";
 //                 arrecadado={3000} meta={5000} status="Ativa"
 //                 imagem={campanha.capa_url} href="/campanhas/12" />
 
-function reais(valor) {
+function reais(valor: number) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
@@ -28,10 +30,10 @@ export default function CampaignCard({
   cidade,
   arrecadado = 0,
   meta,
-  status = "Ativa",
+  status = StatusCampanha.ativa,
   imagem,
   href,
-}) {
+}: TypeCampaingCard) {
   // a meta é opcional: sem meta, a barra não aparece
   const porcentagem = meta
     ? Math.min(100, Math.round((arrecadado / meta) * 100))
@@ -39,7 +41,7 @@ export default function CampaignCard({
 
   const botao = (
     <Button
-      variante="suave"
+      variante={VariantesButton.suave}
       className="hover:bg-primary-500 hover:text-white duration-300 ease"
       larguraTotal
     >
