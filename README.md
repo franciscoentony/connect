@@ -95,7 +95,7 @@ Inicie o servidor de desenvolvimento:
 npm run dev
 ```
 
-Por padrão, a aplicação estará disponível em `http://localhost:3000`.
+Por padrão, a aplicação estará disponível em `http://localhost:3000`
 
 <!-- TODO: adicionar exemplos práticos de uso (fluxo de cadastro, criação de campanha, doação) e prints de tela -->
 
