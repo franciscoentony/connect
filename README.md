@@ -43,29 +43,27 @@ Com o objetivo de eliminar o receio de pessoas para doar itens aos necessitados,
 
 ## Demonstração
 
-<!-- TODO: substituir pelos assets reais do projeto (GIF, screenshots ou link de deploy) -->
-
 ![Screenshot](docs/assets/screens/homepage-connect.png)
 ![Screenshot](docs/assets/screens/campanhas-connect.png)
 ![Screenshot](docs/assets/screens/detalhe-campanha-connect.png)
-![Screenshot](docs/assets/screens/detalhe-dashboard-connect.png)
+![Screenshot](docs/assets/screens/dashboard-connect.png)
 
 🔗 [Acesse a demo online](https://connect-ecru-one.vercel.app/)
 
 ## Tecnologias Utilizadas
 
-| Camada         | Tecnologia                                                                   |
-| -------------- | ---------------------------------------------------------------------------- |
-| Front-end      | Next.JS / React.js / TailwindCSS / HeroUI                                    |
-| API            | Route Handlers do Next.js / bycript / jose (JWT) / node-pg-migrate / Swagger |
-| Banco de Dados | PostgreSQL                                                                   |
-| Infraestrutura | Docker / Vercel                                                              |
+| Camada         | Tecnologia                                                                     |
+| -------------- | ------------------------------------------------------------------------------ |
+| Front-end      | Next.JS / React.js / TailwindCSS / HeroUI                                      |
+| API            | Route Handlers do Next.js / bycriptjs / jose (JWT) / node-pg-migrate / Swagger |
+| Banco de Dados | PostgreSQL                                                                     |
+| Infraestrutura | Docker / Vercel                                                                |
 
 ## Pré-requisitos
 
 Antes de começar, você precisa ter instalado:
 
-- [Node.js](https://nodejs.org/) (versão >= 18)
+- [Node.js](https://nodejs.org/) (versão >= 20.9)
 - [Git](https://git-scm.com/)
 - [Docker](https://www.docker.com/)
 
@@ -89,15 +87,13 @@ cp .env.example .env
 
 ## Como Usar
 
-Inicie o servidor de desenvolvimento:
-
 ```bash
-npm run dev
+npm run services:up       # sobe o PostgreSQL
+npm run migrations:up     # cria as tabelas
+npm run dev               # npm run dev
 ```
 
 Por padrão, a aplicação estará disponível em `http://localhost:3000`
-
-<!-- TODO: adicionar exemplos práticos de uso (fluxo de cadastro, criação de campanha, doação) e prints de tela -->
 
 ## Estrutura do Projeto
 
@@ -116,7 +112,6 @@ connect/
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── .dockerignore
-├── .env.example
 ├── .gitignore
 ├── .nvmrc
 ├── .prettierignore
@@ -139,6 +134,8 @@ connect/
 npm run test
 npm run test:watch      # Roda os testes continuamente
 ```
+
+É necessário ter o servidor e o banco rodando em `localhost:3000`
 
 ## Roadmap
 
@@ -163,5 +160,5 @@ Distribuído sob a licença MIT. Veja [LICENSE](LICENSE) para mais informações
 
 ## Contato
 
-Dúvidas ou sugestões? Abra uma [issue](https://github.com/franciscoentony/connect/issues) ou entre em contato por [e-mail](franciscoentonydev@gmail.com)
+Dúvidas ou sugestões? Abra uma [issue](https://github.com/franciscoentony/connect/issues) ou entre em contato por [e-mail](mailto:franciscoentonydev@gmail.com)
 Linkedin: [Acesse meu Linkedin](https://www.linkedin.com/in/franciscoentony)
