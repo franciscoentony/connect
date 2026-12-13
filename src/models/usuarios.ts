@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import type { DatabaseError } from "pg";
-import type { DadosJson } from "@/types/dominio";
+import type { DadosJson, Sessao } from "@/types/dominio";
 import pool, { query } from "infra/database";
 import { ErroDeNegocio } from "@/lib/erros";
 import { urlDaFotoDoPerfil, urlDaFotoDaOng } from "@/lib/imagem";
@@ -95,10 +95,7 @@ export async function buscarUsuarioPorId(id: string | number) {
 // - ONG: nome, descrição, site e contato.
 // Os campos não enviados continuam iguais.
 // E-mail e CNPJ identificam a conta; mudá-los exige outra verificação.
-export async function atualizarPerfil(
-  sessao: { id_usuario: string; tipo: string },
-  dados: Record<string, any>,
-) {
+export async function atualizarPerfil(sessao: Sessao, dados: DadosJson) {
   const veioNome = dados?.nome !== undefined;
 
   if (sessao.tipo === "doador") {
@@ -328,6 +325,14 @@ export async function criarUsuario(dados: DadosJson) {
 //
 // Uso: await listarOngsEmDestaque(8) -> [{ id_ong, nome, foto_url, doacoes_confirmadas }]
 
+// Uma linha do SELECT abaixo (COUNT chega do pg como texto).
+interface LinhaOngEmDestaque {
+  id_ong: string;
+  nome: string;
+  foto_atualizada_em: Date | null;
+  doacoes_confirmadas: string;
+}
+
 export async function listarOngsEmDestaque(limite: number) {
   const result = await query(
     `SELECT ong.id_usuario AS id_ong, ong.nome,
@@ -345,8 +350,8 @@ export async function listarOngsEmDestaque(limite: number) {
     [limite],
   );
 
-  return result.rows.map((linha: any) => {
-    let fotoUrl = null;
+  return result.rows.map((linha: LinhaOngEmDestaque) => {
+    let fotoUrl: string | null = null;
     if (linha.foto_atualizada_em) {
       fotoUrl = urlDaFotoDaOng(linha.id_ong, linha.foto_atualizada_em);
     }
