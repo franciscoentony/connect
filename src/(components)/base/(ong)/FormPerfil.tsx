@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
 import Input from "@/(components)/ui/Input";
 import { formatarCnpj } from "@/lib/formatar";
+import type { UsuarioPerfil } from "@/types/pageTypes";
 
 // Formulário "Meu perfil" (ONG e doador).
 // - todos: o nome pode mudar;
@@ -14,7 +15,7 @@ import { formatarCnpj } from "@/lib/formatar";
 //
 // Uso: <FormPerfil usuario={usuario} />  (usuario vem de buscarUsuarioPorId)
 
-export default function FormPerfil({ usuario }) {
+export default function FormPerfil({ usuario }: { usuario: UsuarioPerfil }) {
   const router = useRouter();
   const ehOng = usuario.tipo === "ong";
   const [nome, setNome] = useState(usuario.nome);
@@ -26,7 +27,7 @@ export default function FormPerfil({ usuario }) {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  async function salvar(evento) {
+  async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setMensagem("");

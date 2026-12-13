@@ -1,4 +1,5 @@
 import { query } from "infra/database";
+import type { FotoRecebida, Sessao } from "@/types/dominio";
 import { ErroDeNegocio } from "@/lib/erros";
 import { urlDaFotoDaCampanha } from "@/lib/imagem";
 import {
@@ -17,7 +18,10 @@ export const MAXIMO_DE_FOTOS_POR_CAMPANHA = 8;
 
 // Cria ou troca a foto do usuário.
 // "ON CONFLICT" = se o usuário já tem foto, atualiza em vez de dar erro.
-export async function salvarFotoDoPerfil(idUsuario, foto) {
+export async function salvarFotoDoPerfil(
+  idUsuario: string,
+  foto: FotoRecebida,
+) {
   await query(
     `INSERT INTO foto_usuario (id_usuario, conteudo, tipo)
      VALUES ($1, $2, $3)
@@ -29,7 +33,7 @@ export async function salvarFotoDoPerfil(idUsuario, foto) {
   );
 }
 
-export async function removerFotoDoPerfil(idUsuario) {
+export async function removerFotoDoPerfil(idUsuario: string) {
   const result = await query("DELETE FROM foto_usuario WHERE id_usuario = $1", [
     idUsuario,
   ]);
@@ -38,7 +42,7 @@ export async function removerFotoDoPerfil(idUsuario) {
   }
 }
 
-export async function buscarFotoDoPerfil(idUsuario) {
+export async function buscarFotoDoPerfil(idUsuario: string) {
   const result = await query(
     "SELECT conteudo, tipo FROM foto_usuario WHERE id_usuario = $1",
     [idUsuario],
@@ -51,7 +55,7 @@ export async function buscarFotoDoPerfil(idUsuario) {
 
 // Foto pública de uma ONG. O JOIN com a tabela ong garante que a foto de um
 // doador nunca seja exposta por esta rota.
-export async function buscarFotoDaOng(idOng) {
+export async function buscarFotoDaOng(idOng: string) {
   const result = await query(
     `SELECT foto_usuario.conteudo, foto_usuario.tipo
      FROM foto_usuario
@@ -68,7 +72,7 @@ export async function buscarFotoDaOng(idOng) {
 // ---------- fotos da campanha ----------
 
 // Lista as fotos (sem os bytes). A primeira enviada é a capa.
-export async function listarFotosDaCampanha(idCampanha) {
+export async function listarFotosDaCampanha(idCampanha: string) {
   const result = await query(
     `SELECT id_foto, criado_em FROM foto_campanha
      WHERE id_campanha = $1
@@ -84,7 +88,11 @@ export async function listarFotosDaCampanha(idCampanha) {
   });
 }
 
-export async function adicionarFotoNaCampanha(idCampanha, idOng, foto) {
+export async function adicionarFotoNaCampanha(
+  idCampanha: string,
+  idOng: string,
+  foto: FotoRecebida,
+) {
   const campanha = await obterCampanhaDaOng(idCampanha, idOng);
   if (campanhaFinalizada(campanha)) {
     throw new ErroDeNegocio(
@@ -120,7 +128,11 @@ export async function adicionarFotoNaCampanha(idCampanha, idOng, foto) {
 
 // Devolve a imagem respeitando quem pode ver a campanha
 // (rascunho e cancelada: só a ONG dona; veja obterCampanhaVisivel).
-export async function buscarFotoDaCampanha(idCampanha, idFoto, sessao) {
+export async function buscarFotoDaCampanha(
+  idCampanha: string,
+  idFoto: string,
+  sessao: Sessao | null,
+) {
   await obterCampanhaVisivel(idCampanha, sessao);
 
   const result = await query(
@@ -134,7 +146,11 @@ export async function buscarFotoDaCampanha(idCampanha, idFoto, sessao) {
   return result.rows[0];
 }
 
-export async function removerFotoDaCampanha(idCampanha, idFoto, idOng) {
+export async function removerFotoDaCampanha(
+  idCampanha: string,
+  idFoto: string,
+  idOng: string,
+) {
   await obterCampanhaDaOng(idCampanha, idOng);
 
   const result = await query(

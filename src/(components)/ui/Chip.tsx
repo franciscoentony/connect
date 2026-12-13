@@ -40,9 +40,11 @@ const ESTILOS = {
     variant: "soft",
     className: "bg-neutral-200 text-neutral-700",
   },
-};
+} as const;
 
-export default function Chip({ status }) {
+export type StatusDoChip = keyof typeof ESTILOS;
+
+export default function Chip({ status }: { status: StatusDoChip }) {
   const e = ESTILOS[status];
   return (
     <HeroChip

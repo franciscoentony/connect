@@ -64,7 +64,10 @@ export async function verificarToken(token: string) {
     const { payload } = await jwtVerify(token, chave, {
       algorithms: ["HS256"],
     });
-    return { id_usuario: payload.sub, tipo: payload.tipo };
+    return {
+      id_usuario: payload.sub as string,
+      tipo: payload.tipo as TipoUsuario,
+    };
   } catch {
     return null; // token inválido ou expirado
   }

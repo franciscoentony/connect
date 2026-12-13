@@ -1,7 +1,9 @@
 "use client";
 
-import { Button as HeroButton } from "@heroui/react";
+import { Button as HeroButton, type PressEvent } from "@heroui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { IconProp } from "@fortawesome/fontawesome-svg-core";
+import type { ComponentProps } from "react";
 
 // Botão quadrado só com ícone (ex.: excluir), feito com o Button do HeroUI.
 // variante: "perigo" | "neutro"
@@ -15,6 +17,16 @@ const VARIANTES = {
     "[--button-bg:var(--neutral-100)] [--button-bg-hover:var(--neutral-200)] [--button-fg:var(--neutral-700)]",
 };
 
+interface TipoIconButton extends Omit<
+  ComponentProps<typeof HeroButton>,
+  "onClick"
+> {
+  icone: IconProp;
+  rotulo: string;
+  variante?: keyof typeof VARIANTES;
+  onClick?: (evento: PressEvent) => void;
+}
+
 export default function IconButton({
   icone,
   rotulo,
@@ -22,7 +34,7 @@ export default function IconButton({
   onClick,
   className = "",
   ...props
-}) {
+}: TipoIconButton) {
   return (
     <HeroButton
       isIconOnly

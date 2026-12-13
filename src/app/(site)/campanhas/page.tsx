@@ -9,6 +9,7 @@ import CampaignCard from "@/(components)/ui/CampaignCard";
 import PaginacaoLinks from "@/(components)/ui/PaginacaoLinks";
 import BuscaCampanhas from "@/(components)/ui/BuscaCampanhas";
 import { listarCampanhas } from "@/models/campanha";
+import type { SearchParams } from "@/types/pageTypes";
 
 // Campanhas: /campanhas?busca=natal&pagina=2
 // Todas as campanhas ATIVAS, de todas as ONGs, com busca por título.
@@ -25,11 +26,15 @@ const GARANTIAS = [
   { icone: faLocationDot, texto: "Os locais de entrega ficam à vista" },
 ];
 
-export default async function Campanhas({ searchParams }) {
+export default async function Campanhas({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const { pagina, busca = "" } = await searchParams;
 
   // ?pagina=abc ou ?pagina=0 viram a página 1
-  let paginaAtual = parseInt(pagina);
+  let paginaAtual = parseInt(pagina ?? "");
   if (!paginaAtual || paginaAtual < 1) paginaAtual = 1;
 
   const textoBuscado = busca.trim();

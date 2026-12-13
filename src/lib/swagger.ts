@@ -21,7 +21,7 @@ const ERRO_409 = { $ref: "#/components/responses/Erro409" };
 const PRECISA_LOGIN = [{ cookieSessao: [] }];
 
 // Parâmetros que se repetem
-const PARAM_ID = (descricao) => ({
+const PARAM_ID = (descricao: string) => ({
   name: "id",
   in: "path",
   required: true,
@@ -42,23 +42,23 @@ const PARAM_LIMITE = {
 };
 
 // Atalhos para descrever o corpo da requisição e da resposta
-function corpoJson(schema) {
+function corpoJson(schema: object) {
   return { required: true, content: { "application/json": { schema } } };
 }
-function respostaJson(descricao, schema) {
+function respostaJson(descricao: string, schema: object) {
   return {
     description: descricao,
     content: { "application/json": { schema } },
   };
 }
-function lista(nomeDoSchema) {
+function lista(nomeDoSchema: string) {
   return {
     type: "array",
     items: { $ref: `#/components/schemas/${nomeDoSchema}` },
   };
 }
 // Formato das listagens paginadas: { itens: [...], paginacao: {...} }
-function listaPaginada(nomeDoSchema) {
+function listaPaginada(nomeDoSchema: string) {
   return {
     type: "object",
     properties: {
@@ -67,7 +67,7 @@ function listaPaginada(nomeDoSchema) {
     },
   };
 }
-function objeto(nomeDoSchema) {
+function objeto(nomeDoSchema: string) {
   return { $ref: `#/components/schemas/${nomeDoSchema}` };
 }
 // Corpo com um arquivo: formulário (multipart) com o campo "foto".

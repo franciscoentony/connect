@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
 import Input from "@/(components)/ui/Input";
@@ -10,14 +10,14 @@ import Input from "@/(components)/ui/Input";
 //
 // Uso: <FormLocal idCampanha="12" />
 
-export default function FormLocal({ idCampanha }) {
+export default function FormLocal({ idCampanha }: { idCampanha: string }) {
   const router = useRouter();
   const [endereco, setEndereco] = useState("");
   const [cidade, setCidade] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  async function adicionar(evento) {
+  async function adicionar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setCarregando(true);

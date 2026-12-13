@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
@@ -20,7 +20,7 @@ export default function CriarConta() {
   const [senha, setSenha] = useState("");
   const [cnpj, setCnpj] = useState("");
   // de onde a pessoa veio (ex.: "/campanhas/12"), lido do ?voltar= da URL
-  const [voltar, setVoltar] = useState(null);
+  const [voltar, setVoltar] = useState<string | null>(null);
 
   useEffect(() => {
     setVoltar(lerVoltar());
@@ -28,7 +28,7 @@ export default function CriarConta() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  async function enviar(url, corpo) {
+  async function enviar(url: string, corpo: object) {
     const resposta = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -39,7 +39,7 @@ export default function CriarConta() {
     return dados;
   }
 
-  async function criarConta(evento) {
+  async function criarConta(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setCarregando(true);
@@ -56,7 +56,9 @@ export default function CriarConta() {
       // a ONG vai para o painel; o doador volta de onde veio (ou vai ao início)
       router.push(tipo === "ONG" ? "/dashboard" : voltar || "/");
     } catch (e) {
-      setErro(e.message || "Não foi possível conectar. Tente de novo.");
+      setErro(
+        (e as Error).message || "Não foi possível conectar. Tente de novo.",
+      );
     } finally {
       setCarregando(false);
     }

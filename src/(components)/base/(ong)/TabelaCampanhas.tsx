@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Button from "@/(components)/ui/Button";
-import Chip from "@/(components)/ui/Chip";
+import Chip, { type StatusDoChip } from "@/(components)/ui/Chip";
+import type { CampanhaDaLista, StatusDaCampanha } from "@/types/dominio";
 import Table from "@/(components)/ui/Table";
 
 // Tabela de campanhas do painel da ONG (Dashboard e Minhas campanhas).
@@ -10,7 +11,7 @@ import Table from "@/(components)/ui/Table";
 // Uso: <TabelaCampanhas campanhas={campanhas.itens} />
 
 // o status vem da API em minúsculo; o Chip usa com a primeira letra maiúscula
-const STATUS = {
+const STATUS: Record<StatusDaCampanha, StatusDoChip> = {
   rascunho: "Rascunho",
   ativa: "Ativa",
   encerrada: "Encerrada",
@@ -25,14 +26,18 @@ const COLUNAS = [
   { titulo: "", chave: "acoes" },
 ];
 
-function reais(valor) {
+function reais(valor: string | number) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });
 }
 
-export default function TabelaCampanhas({ campanhas }) {
+export default function TabelaCampanhas({
+  campanhas,
+}: {
+  campanhas: CampanhaDaLista[];
+}) {
   if (campanhas.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 rounded-2xl bg-neutral-0 shadow-suave p-10 text-center">

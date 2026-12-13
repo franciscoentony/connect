@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { FotoDaCampanha } from "@/types/pageTypes";
 
 // Galeria da página de detalhe da campanha: uma foto grande e, embaixo,
 // as miniaturas. Clicar numa miniatura troca a foto grande.
@@ -8,7 +9,13 @@ import { useState } from "react";
 //
 // Uso: <GaleriaCampanha fotos={[{ id_foto: "3", url: "/api/v1/campanhas/1/fotos/3" }]} titulo="Natal Solidário" />
 
-export default function GaleriaCampanha({ fotos, titulo }) {
+export default function GaleriaCampanha({
+  fotos,
+  titulo,
+}: {
+  fotos: FotoDaCampanha[];
+  titulo: string;
+}) {
   // posição (0, 1, 2...) da foto que aparece grande
   const [escolhida, setEscolhida] = useState(0);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import {
   TextField,
   Label,
@@ -7,6 +8,17 @@ import {
   TextArea,
   Description,
 } from "@heroui/react";
+
+interface TipoInput extends Omit<
+  ComponentProps<typeof TextField>,
+  "children" | "placeholder"
+> {
+  rotulo?: string;
+  dica?: string;
+  placeholder?: string;
+  multilinha?: boolean;
+  desabilitado?: boolean;
+}
 
 // Campo de texto com rótulo e dica opcional, feito com o TextField do HeroUI.
 //
@@ -24,7 +36,7 @@ export default function Input({
   multilinha = false,
   desabilitado = false,
   ...props
-}) {
+}: TipoInput) {
   const classes = "h-auto rounded-xl px-4 py-3.5 text-base";
 
   return (

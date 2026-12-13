@@ -14,6 +14,8 @@ import { lerSessao } from "@/lib/sessao";
 import { buscarUsuarioPorId } from "@/models/usuarios";
 import { listarCampanhas, resumoDoPainel } from "@/models/campanha";
 import { listarDoacoesPendentesDaOng } from "@/models/doacao";
+import type { LinhaDoacao } from "@/types/dominio";
+import type { SearchParams } from "@/types/pageTypes";
 
 // Dashboard da ONG: /dashboard
 // Componente de servidor: busca os dados direto nos models.
@@ -26,16 +28,20 @@ import { listarDoacoesPendentesDaOng } from "@/models/doacao";
 // quantas doações pendentes aparecem no dashboard (o resto fica em cada campanha)
 const PENDENTES_NO_DASHBOARD = 5;
 
-function reais(valor) {
+function reais(valor: string | number | null) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });
 }
 
-export default async function Dashboard({ searchParams }) {
+export default async function Dashboard({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const { nova } = await searchParams;
-  const sessao = await lerSessao();
+  const sessao = (await lerSessao())!;
   const [usuario, resumo, campanhas, pendentes] = await Promise.all([
     buscarUsuarioPorId(sessao.id_usuario),
     resumoDoPainel(sessao.id_usuario),
@@ -221,14 +227,14 @@ export default async function Dashboard({ searchParams }) {
 // (usadas tanto na tabela do computador quanto nos cards do celular)
 
 // "R$ 50,00 • Pix" ou "5 cobertores de casal"
-function textoDaDoacao(doacao) {
+function textoDaDoacao(doacao: LinhaDoacao) {
   if (doacao.tipo === "dinheiro") {
     return `${reais(doacao.valor)} • ${doacao.metodo_nome}`;
   }
   return doacao.descricao;
 }
 
-function LinkDaCampanha({ doacao }) {
+function LinkDaCampanha({ doacao }: { doacao: LinhaDoacao }) {
   return (
     <Link
       href={`/dashboard/campanhas/${doacao.id_campanha}?aba=doacoes`}
@@ -239,7 +245,7 @@ function LinkDaCampanha({ doacao }) {
   );
 }
 
-function AcoesDaDoacao({ doacao }) {
+function AcoesDaDoacao({ doacao }: { doacao: LinhaDoacao }) {
   return (
     <div className="flex gap-2 md:justify-end">
       <BotaoAcao

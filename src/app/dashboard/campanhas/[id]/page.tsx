@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import Button from "@/(components)/ui/Button";
-import Chip from "@/(components)/ui/Chip";
+import Chip, { type StatusDoChip } from "@/(components)/ui/Chip";
 import Table from "@/(components)/ui/Table";
 import PaginacaoLinks from "@/(components)/ui/PaginacaoLinks";
 import BotaoAcao from "@/(components)/base/(ong)/BotaoAcao";
@@ -23,13 +23,19 @@ import {
   listarDonatarios,
   listarDonatariosDaCampanha,
 } from "@/models/donatario";
+import type { StatusDaCampanha, StatusDaDoacao } from "@/types/dominio";
+import type {
+  ParamsComId,
+  SearchParams,
+  VariantesButton,
+} from "@/types/pageTypes";
 
 // Gerenciar campanha: /dashboard/campanhas/12?aba=doacoes
 // Cabeçalho com os botões de status + 5 abas (cada aba é um link).
 // Componente de servidor: só busca os dados da aba aberta.
 
 // o status vem da API em minúsculo; o Chip usa com a primeira letra maiúscula
-const STATUS = {
+const STATUS: Record<StatusDaCampanha | StatusDaDoacao, StatusDoChip> = {
   rascunho: "Rascunho",
   ativa: "Ativa",
   encerrada: "Encerrada",
@@ -46,16 +52,23 @@ const ABAS = [
   { chave: "donatarios", texto: "Donatários" },
 ];
 
+interface AcaoDeStatus {
+  status: StatusDaCampanha;
+  texto: string;
+  variante: VariantesButton;
+  confirmacao?: string;
+}
+
 // Botões de status que aparecem em cada situação (mesma regra do backend):
 // rascunho -> publicar ou cancelar | ativa -> encerrar ou cancelar
 // encerrada e cancelada -> nenhum (a campanha fica só para leitura)
-const CANCELAR = {
+const CANCELAR: AcaoDeStatus = {
   status: "cancelada",
   texto: "Cancelar campanha",
   variante: "perigo",
   confirmacao: "Cancelar a campanha? Isso não pode ser desfeito.",
 };
-const ACOES_DE_STATUS = {
+const ACOES_DE_STATUS: Record<StatusDaCampanha, AcaoDeStatus[]> = {
   rascunho: [
     { status: "ativa", texto: "Publicar campanha", variante: "primario" },
     CANCELAR,
@@ -73,19 +86,26 @@ const ACOES_DE_STATUS = {
   cancelada: [],
 };
 
-function reais(valor) {
+function reais(valor: string | number | null) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });
 }
 
-export default async function GerenciarCampanha({ params, searchParams }) {
+export default async function GerenciarCampanha({
+  params,
+  searchParams,
+}: {
+  params: ParamsComId;
+  searchParams: SearchParams;
+}) {
   const { id } = await params;
   const { aba = "doacoes", pagina } = await searchParams;
   if (!ehIdValido(id)) notFound();
 
-  const sessao = await lerSessao();
+  // o layout do /dashboard já garantiu que há uma ONG logada
+  const sessao = (await lerSessao())!;
   // 404 se não existir ou se for de outra ONG
   const campanha = await obterCampanhaDaOng(id, sessao.id_usuario).catch(
     () => null,
@@ -96,7 +116,7 @@ export default async function GerenciarCampanha({ params, searchParams }) {
     campanha.status === "encerrada" || campanha.status === "cancelada";
   const caminho = `/dashboard/campanhas/${id}`;
 
-  let paginaAtual = parseInt(pagina);
+  let paginaAtual = parseInt(pagina ?? "");
   if (!paginaAtual || paginaAtual < 1) paginaAtual = 1;
 
   return (
@@ -213,7 +233,13 @@ export default async function GerenciarCampanha({ params, searchParams }) {
 // ---------- abas ----------
 // Cada aba é uma função à parte para a página principal ficar fácil de ler.
 
-async function AbaFotos({ idCampanha, finalizada }) {
+async function AbaFotos({
+  idCampanha,
+  finalizada,
+}: {
+  idCampanha: string;
+  finalizada: boolean;
+}) {
   const fotos = await listarFotosDaCampanha(idCampanha);
   const podeAdicionar =
     !finalizada && fotos.length < MAXIMO_DE_FOTOS_POR_CAMPANHA;
@@ -275,7 +301,13 @@ async function AbaFotos({ idCampanha, finalizada }) {
   );
 }
 
-async function AbaLocais({ idCampanha, finalizada }) {
+async function AbaLocais({
+  idCampanha,
+  finalizada,
+}: {
+  idCampanha: string;
+  finalizada: boolean;
+}) {
   const locais = await listarLocais(idCampanha);
 
   const linhas = locais.map((local) => {
@@ -320,7 +352,17 @@ async function AbaLocais({ idCampanha, finalizada }) {
   );
 }
 
-async function AbaDoacoes({ idCampanha, idOng, caminho, paginaAtual }) {
+async function AbaDoacoes({
+  idCampanha,
+  idOng,
+  caminho,
+  paginaAtual,
+}: {
+  idCampanha: string;
+  idOng: string;
+  caminho: string;
+  paginaAtual: number;
+}) {
   const doacoes = await listarDoacoesDaCampanha(idCampanha, idOng, {
     limite: 10,
     pagina: paginaAtual,
@@ -392,7 +434,15 @@ async function AbaDoacoes({ idCampanha, idOng, caminho, paginaAtual }) {
   );
 }
 
-async function AbaDonatarios({ idCampanha, idOng, finalizada }) {
+async function AbaDonatarios({
+  idCampanha,
+  idOng,
+  finalizada,
+}: {
+  idCampanha: string;
+  idOng: string;
+  finalizada: boolean;
+}) {
   const [vinculados, todos] = await Promise.all([
     listarDonatariosDaCampanha(idCampanha, idOng, { limite: 50, pagina: 1 }),
     listarDonatarios(idOng, { limite: 50, pagina: 1 }),
@@ -452,7 +502,7 @@ async function AbaDonatarios({ idCampanha, idOng, finalizada }) {
 }
 
 // aviso para quando a aba não tem nada para mostrar
-function Vazio({ texto }) {
+function Vazio({ texto }: { texto: string }) {
   return (
     <div className="rounded-2xl bg-neutral-0 shadow-suave p-10 text-center text-sm opacity-70">
       {texto}

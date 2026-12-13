@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
 import Input from "@/(components)/ui/Input";
@@ -35,7 +35,7 @@ export default function NovaCampanha({ abrir = false }) {
     if (abrir) router.replace("/dashboard");
   }
 
-  async function criar(evento) {
+  async function criar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setCarregando(true);

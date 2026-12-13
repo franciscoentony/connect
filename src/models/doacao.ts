@@ -1,4 +1,11 @@
 import { query } from "infra/database";
+import type { DatabaseError } from "pg";
+import type {
+  DadosJson,
+  LinhaDoacao,
+  PaginacaoParams,
+  Sessao,
+} from "@/types/dominio";
 import { ErroDeNegocio } from "@/lib/erros";
 import { ehIdValido, respostaPaginada } from "@/lib/requisicao";
 import {
@@ -32,7 +39,7 @@ const SELECT_DOACAO = `
 
 // Doação em dinheiro precisa de valor e método de pagamento.
 // Doação de item precisa de uma descrição (ex.: "10 kg de arroz").
-function validar(dados) {
+function validar(dados: DadosJson) {
   const tipo = dados?.tipo;
 
   if (tipo === "dinheiro") {
@@ -78,7 +85,7 @@ export async function listarMetodos() {
   return result.rows;
 }
 
-export async function buscarDoacao(id) {
+export async function buscarDoacao(id: string) {
   const result = await query(`${SELECT_DOACAO} WHERE doacao.id_doacao = $1`, [
     id,
   ]);
@@ -90,7 +97,7 @@ export async function buscarDoacao(id) {
 
 // Só o doador que doou e a ONG dona da campanha podem ver a doação.
 // Para os outros, finge que não existe (404).
-export async function obterDoacaoVisivel(id, sessao) {
+export async function obterDoacaoVisivel(id: string, sessao: Sessao) {
   const doacao = await buscarDoacao(id);
   if (!doacao) {
     throw new ErroDeNegocio("doação não encontrada", 404);
@@ -104,7 +111,10 @@ export async function obterDoacaoVisivel(id, sessao) {
   return doacao;
 }
 
-export async function listarDoacoesDoDoador(idDoador, { limite, pagina }) {
+export async function listarDoacoesDoDoador(
+  idDoador: string,
+  { limite, pagina }: PaginacaoParams,
+) {
   const contagem = await query(
     "SELECT COUNT(*) AS total FROM doacao WHERE id_doador = $1",
     [idDoador],
@@ -118,14 +128,14 @@ export async function listarDoacoesDoDoador(idDoador, { limite, pagina }) {
      LIMIT $2 OFFSET $3`,
     [idDoador, limite, (pagina - 1) * limite],
   );
-  return respostaPaginada(result.rows, total, { limite, pagina });
+  return respostaPaginada<LinhaDoacao>(result.rows, total, { limite, pagina });
 }
 
 // ---------- página "Minhas doações" do doador ----------
 
 // Doações do doador que ainda esperam a ONG confirmar (as mais novas primeiro).
 // Sem paginação: são poucas por vez, e o doador precisa ver todas.
-export async function listarPendentesDoDoador(idDoador) {
+export async function listarPendentesDoDoador(idDoador: string) {
   const result = await query(
     `${SELECT_DOACAO}
      WHERE doacao.id_doador = $1 AND doacao.status = 'pendente'
@@ -137,7 +147,10 @@ export async function listarPendentesDoDoador(idDoador) {
 }
 
 // Histórico do doador: doações já resolvidas (confirmadas ou canceladas).
-export async function listarHistoricoDoDoador(idDoador, { limite, pagina }) {
+export async function listarHistoricoDoDoador(
+  idDoador: string,
+  { limite, pagina }: PaginacaoParams,
+) {
   const contagem = await query(
     `SELECT COUNT(*) AS total FROM doacao
      WHERE id_doador = $1 AND status <> 'pendente'`,
@@ -152,14 +165,14 @@ export async function listarHistoricoDoDoador(idDoador, { limite, pagina }) {
      LIMIT $2 OFFSET $3`,
     [idDoador, limite, (pagina - 1) * limite],
   );
-  return respostaPaginada(result.rows, total, { limite, pagina });
+  return respostaPaginada<LinhaDoacao>(result.rows, total, { limite, pagina });
 }
 
 // Números do topo de "Minhas doações":
 // - quanto o doador já doou em dinheiro com confirmação da ONG;
 // - quantas doações foram confirmadas e quantas esperam a ONG.
 // O FILTER conta/soma só as linhas que passam na condição.
-export async function resumoDoDoador(idDoador) {
+export async function resumoDoDoador(idDoador: string) {
   const result = await query(
     `SELECT
        COALESCE(SUM(valor) FILTER (
@@ -180,9 +193,9 @@ export async function resumoDoDoador(idDoador) {
 }
 
 export async function listarDoacoesDaCampanha(
-  idCampanha,
-  idOng,
-  { limite, pagina },
+  idCampanha: string,
+  idOng: string,
+  { limite, pagina }: PaginacaoParams,
 ) {
   await obterCampanhaDaOng(idCampanha, idOng); // 404 ou 403 se não for da ONG
 
@@ -199,13 +212,16 @@ export async function listarDoacoesDaCampanha(
      LIMIT $2 OFFSET $3`,
     [idCampanha, limite, (pagina - 1) * limite],
   );
-  return respostaPaginada(result.rows, total, { limite, pagina });
+  return respostaPaginada<LinhaDoacao>(result.rows, total, { limite, pagina });
 }
 
 // Doações que esperam a ONG confirmar, de todas as campanhas dela.
 // As mais antigas vêm primeiro: quem doou há mais tempo espera há mais tempo.
 // Usado no dashboard ("Precisa da sua atenção").
-export async function listarDoacoesPendentesDaOng(idOng, limite) {
+export async function listarDoacoesPendentesDaOng(
+  idOng: string,
+  limite: number,
+) {
   const result = await query(
     `${SELECT_DOACAO}
      WHERE campanha.id_ong = $1 AND doacao.status = 'pendente'
@@ -218,7 +234,7 @@ export async function listarDoacoesPendentesDaOng(idOng, limite) {
 
 // Quantas doações da campanha a ONG já confirmou (dinheiro ou item).
 // Mostrado na página pública como sinal de confiança.
-export async function contarDoacoesConfirmadas(idCampanha) {
+export async function contarDoacoesConfirmadas(idCampanha: string) {
   const result = await query(
     `SELECT COUNT(*) AS total FROM doacao
      WHERE id_campanha = $1 AND status = 'confirmada'`,
@@ -229,7 +245,11 @@ export async function contarDoacoesConfirmadas(idCampanha) {
 
 // ---------- escrita ----------
 
-export async function criarDoacao(idDoador, idCampanha, dados) {
+export async function criarDoacao(
+  idDoador: string,
+  idCampanha: string,
+  dados: DadosJson,
+) {
   const { tipo, valor, idMetodo, descricao } = validar(dados);
 
   const campanha = await buscarCampanha(idCampanha);
@@ -252,9 +272,10 @@ export async function criarDoacao(idDoador, idCampanha, dados) {
     );
     return buscarDoacao(result.rows[0].id_doacao);
   } catch (error) {
+    const erroPg = error as DatabaseError;
     if (
-      error.code === ERRO_CHAVE_ESTRANGEIRA &&
-      error.constraint === "doacao_id_metodo_fkey"
+      erroPg.code === ERRO_CHAVE_ESTRANGEIRA &&
+      erroPg.constraint === "doacao_id_metodo_fkey"
     ) {
       throw new ErroDeNegocio("método de pagamento inválido");
     }
@@ -265,7 +286,11 @@ export async function criarDoacao(idDoador, idCampanha, dados) {
 // Doações nascem "pendente" e podem virar "confirmada" ou "cancelada":
 // - a ONG dona pode confirmar ou cancelar;
 // - o doador só pode cancelar.
-export async function atualizarStatus(id, sessao, novoStatus) {
+export async function atualizarStatus(
+  id: string,
+  sessao: Sessao,
+  novoStatus: unknown,
+) {
   const doacao = await obterDoacaoVisivel(id, sessao);
 
   if (novoStatus !== "confirmada" && novoStatus !== "cancelada") {
@@ -299,7 +324,7 @@ export async function atualizarStatus(id, sessao, novoStatus) {
 // Quantas pessoas diferentes já tiveram doação CONFIRMADA em alguma
 // campanha da ONG. O DISTINCT conta cada doador uma vez só, mesmo que ele
 // tenha doado várias vezes.
-export async function contarContribuidoresDaOng(idOng) {
+export async function contarContribuidoresDaOng(idOng: string) {
   const result = await query(
     `SELECT COUNT(DISTINCT doacao.id_doador) AS total
      FROM doacao

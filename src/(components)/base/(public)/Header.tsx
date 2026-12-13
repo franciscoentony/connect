@@ -8,6 +8,7 @@ import Logo from "@/(components)/ui/Logo";
 import ThemeToggle from "@/(components)/ui/ThemeToggle";
 import MenuMobile from "@/(components)/base/(public)/MenuMobile";
 import MenuUsuario from "@/(components)/base/(public)/MenuUsuario";
+import type { LinkDoMenu, UsuarioMenu } from "@/types/pageTypes";
 
 // Menu do topo das telas públicas e do doador.
 // Sem "usuario": mostra Login + Vamos começar (visitante).
@@ -16,9 +17,9 @@ import MenuUsuario from "@/(components)/base/(public)/MenuUsuario";
 //
 // Uso: <Header />  ou  <Header usuario={{ nome: "Entony", foto_url: "/api/v1/perfil/foto?v=1" }} />
 
-export default function Header({ usuario }) {
+export default function Header({ usuario }: { usuario?: UsuarioMenu | null }) {
   // o 3º link muda conforme quem está logado
-  let links;
+  let links: LinkDoMenu[];
   if (usuario?.tipo === "ong") {
     links = [
       ["Início", "/"],

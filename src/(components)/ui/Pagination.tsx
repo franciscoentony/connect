@@ -6,7 +6,7 @@ import { useState } from "react";
 const linkClass = "text-muted hover:bg-surface hover:text-foreground";
 const activeClass = "bg-accent text-accent-foreground hover:bg-accent-hover";
 
-export function PaginationUI({ paginas }) {
+export function PaginationUI({ paginas }: { paginas: number[] }) {
   const [page, setPage] = useState(1);
 
   return (

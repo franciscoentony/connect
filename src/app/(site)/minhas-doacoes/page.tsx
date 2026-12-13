@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMoneyBillWave, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 import Button from "@/(components)/ui/Button";
-import Chip from "@/(components)/ui/Chip";
+import Chip, { type StatusDoChip } from "@/(components)/ui/Chip";
 import PaginacaoLinks from "@/(components)/ui/PaginacaoLinks";
 import BotaoAcao from "@/(components)/base/(ong)/BotaoAcao";
 import { lerSessao } from "@/lib/sessao";
@@ -12,6 +12,8 @@ import {
   listarHistoricoDoDoador,
   resumoDoDoador,
 } from "@/models/doacao";
+import type { LinhaDoacao, StatusDaDoacao } from "@/types/dominio";
+import type { SearchParams } from "@/types/pageTypes";
 
 // Minhas doações (doador): /minhas-doacoes?pagina=2
 // "O doador nunca fica no escuro" (PRODUCT.md): primeiro o que ainda espera a
@@ -21,13 +23,13 @@ import {
 const POR_PAGINA = 10;
 
 // o status vem da API em minúsculo; o Chip usa com a primeira letra maiúscula
-const STATUS = {
+const STATUS: Record<StatusDaDoacao, StatusDoChip> = {
   pendente: "Pendente",
   confirmada: "Confirmada",
   cancelada: "Cancelada",
 };
 
-function reais(valor) {
+function reais(valor: string | number | null) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
@@ -35,14 +37,18 @@ function reais(valor) {
 }
 
 // "R$ 50,00 via Pix" ou "5 cobertores de casal"
-function textoDaDoacao(doacao) {
+function textoDaDoacao(doacao: LinhaDoacao) {
   if (doacao.tipo === "dinheiro") {
     return `${reais(doacao.valor)} via ${doacao.metodo_nome}`;
   }
   return doacao.descricao;
 }
 
-export default async function MinhasDoacoes({ searchParams }) {
+export default async function MinhasDoacoes({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const sessao = await lerSessao();
 
   // sem login: entra e volta para cá; a ONG acompanha doações no painel
@@ -50,7 +56,7 @@ export default async function MinhasDoacoes({ searchParams }) {
   if (sessao.tipo === "ong") redirect("/dashboard");
 
   const { pagina } = await searchParams;
-  let paginaAtual = parseInt(pagina);
+  let paginaAtual = parseInt(pagina ?? "");
   if (!paginaAtual || paginaAtual < 1) paginaAtual = 1;
 
   const [resumo, pendentes, historico] = await Promise.all([
@@ -159,7 +165,7 @@ export default async function MinhasDoacoes({ searchParams }) {
 
 // Uma doação: o que foi doado, para qual campanha, quando e o status.
 // A explicação embaixo diz o que o status significa e o que vem depois.
-function ItemDoacao({ doacao }) {
+function ItemDoacao({ doacao }: { doacao: LinhaDoacao }) {
   const pendente = doacao.status === "pendente";
   const data = new Date(doacao.data).toLocaleDateString("pt-BR");
 

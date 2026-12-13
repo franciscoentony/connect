@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
@@ -17,13 +17,13 @@ export default function Entrar() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   // de onde a pessoa veio (ex.: "/campanhas/12"), lido do ?voltar= da URL
-  const [voltar, setVoltar] = useState(null);
+  const [voltar, setVoltar] = useState<string | null>(null);
 
   useEffect(() => {
     setVoltar(lerVoltar());
   }, []);
 
-  async function entrar(evento) {
+  async function entrar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setCarregando(true);

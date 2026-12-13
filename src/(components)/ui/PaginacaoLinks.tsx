@@ -18,7 +18,15 @@ const NORMAL = `${ITEM} text-muted hover:bg-surface hover:text-foreground`;
 const ATIVA = `${ITEM} bg-accent text-accent-foreground`;
 const DESABILITADA = `${ITEM} pointer-events-none text-muted opacity-40`;
 
-export default function PaginacaoLinks({ caminho, paginaAtual, totalPaginas }) {
+export default function PaginacaoLinks({
+  caminho,
+  paginaAtual,
+  totalPaginas,
+}: {
+  caminho: string;
+  paginaAtual: number;
+  totalPaginas: number;
+}) {
   if (totalPaginas <= 1) return null;
 
   // se o caminho já tem "?" (ex.: "...?aba=doacoes"), junta com "&"

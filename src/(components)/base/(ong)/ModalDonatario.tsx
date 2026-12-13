@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
 import Input from "@/(components)/ui/Input";
 import Modal from "@/(components)/ui/Modal";
+import type { Donatario } from "@/types/pageTypes";
 
 // Botão + modal para CRIAR ou EDITAR um donatário (o mesmo formulário).
 // - sem "donatario": botão "+ Novo donatário" -> POST /api/v1/donatarios
@@ -13,7 +14,11 @@ import Modal from "@/(components)/ui/Modal";
 //
 // Uso: <ModalDonatario />   ou   <ModalDonatario donatario={donatario} />
 
-export default function ModalDonatario({ donatario }) {
+export default function ModalDonatario({
+  donatario,
+}: {
+  donatario?: Donatario;
+}) {
   const router = useRouter();
   const editando = Boolean(donatario);
   const [aberto, setAberto] = useState(false);
@@ -27,13 +32,13 @@ export default function ModalDonatario({ donatario }) {
     setErro("");
   }
 
-  async function salvar(evento) {
+  async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setCarregando(true);
 
     const url = editando
-      ? `/api/v1/donatarios/${donatario.id_donatario}`
+      ? `/api/v1/donatarios/${donatario!.id_donatario}`
       : "/api/v1/donatarios";
 
     try {

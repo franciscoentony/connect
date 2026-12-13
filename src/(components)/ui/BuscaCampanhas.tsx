@@ -7,7 +7,13 @@ import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 //
 // Uso: <BuscaCampanhas caminho="/campanhas" valor={textoBuscado} />
 
-export default function BuscaCampanhas({ caminho, valor = "" }) {
+export default function BuscaCampanhas({
+  caminho,
+  valor = "",
+}: {
+  caminho: string;
+  valor?: string;
+}) {
   return (
     <form
       role="search"

@@ -4,6 +4,7 @@ import BotaoAcao from "@/(components)/base/(ong)/BotaoAcao";
 import ModalDonatario from "@/(components)/base/(ong)/ModalDonatario";
 import { lerSessao } from "@/lib/sessao";
 import { listarDonatarios } from "@/models/donatario";
+import type { SearchParams } from "@/types/pageTypes";
 
 // Donatários: /dashboard/donatarios?pagina=2
 // Pessoas, famílias e instituições atendidas pela ONG logada.
@@ -18,14 +19,19 @@ const COLUNAS = [
   { titulo: "", chave: "acoes" },
 ];
 
-export default async function Donatarios({ searchParams }) {
+export default async function Donatarios({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const { pagina } = await searchParams;
 
   // ?pagina=abc ou ?pagina=0 viram a página 1
-  let paginaAtual = parseInt(pagina);
+  let paginaAtual = parseInt(pagina ?? "");
   if (!paginaAtual || paginaAtual < 1) paginaAtual = 1;
 
-  const sessao = await lerSessao();
+  // o layout do /dashboard já garantiu que há uma ONG logada
+  const sessao = (await lerSessao())!;
   const donatarios = await listarDonatarios(sessao.id_usuario, {
     limite: POR_PAGINA,
     pagina: paginaAtual,

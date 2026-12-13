@@ -17,7 +17,7 @@ export class ErroDeNegocio extends Error {
 // - ErroDeNegocio: devolve a mensagem e o status dele;
 // - qualquer outro erro (bug, banco fora do ar...): registra no terminal e
 //   devolve 500 sem detalhes, para não expor informações internas.
-export function responderErro(error) {
+export function responderErro(error: unknown) {
   if (error instanceof ErroDeNegocio) {
     return NextResponse.json({ erro: error.message }, { status: error.status });
   }

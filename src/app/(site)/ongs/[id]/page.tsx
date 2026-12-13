@@ -8,6 +8,7 @@ import { listarCampanhas } from "@/models/campanha";
 import { contarContribuidoresDaOng } from "@/models/doacao";
 import { ehIdValido } from "@/lib/requisicao";
 import { formatarCnpj } from "@/lib/formatar";
+import type { ParamsComId, SearchParams } from "@/types/pageTypes";
 
 // Página pública da ONG: /ongs/12?busca=natal&pagina=2
 // Layout do Figma "Página da ONG": faixa verde, foto, nome, CNPJ, descrição,
@@ -19,7 +20,7 @@ const POR_PAGINA = 9;
 
 // O contato é um texto livre: e-mail vira link "mailto:" (abre o e-mail)
 // e telefone vira "tel:" (liga no celular).
-function linkDoContato(contato) {
+function linkDoContato(contato: string) {
   if (contato.includes("@")) {
     return `mailto:${contato}`;
   }
@@ -28,11 +29,17 @@ function linkDoContato(contato) {
 }
 
 // "https://amigos.org.br/" vira "amigos.org.br", para mostrar na tela
-function siteSemProtocolo(site) {
+function siteSemProtocolo(site: string) {
   return site.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
-export default async function PaginaDaOng({ params, searchParams }) {
+export default async function PaginaDaOng({
+  params,
+  searchParams,
+}: {
+  params: ParamsComId;
+  searchParams: SearchParams;
+}) {
   const { id } = await params;
   const { pagina, busca = "" } = await searchParams;
   if (!ehIdValido(id)) notFound();
@@ -42,7 +49,7 @@ export default async function PaginaDaOng({ params, searchParams }) {
   if (!ong) notFound();
 
   // ?pagina=abc ou ?pagina=0 viram a página 1
-  let paginaAtual = parseInt(pagina);
+  let paginaAtual = parseInt(pagina ?? "");
   if (!paginaAtual || paginaAtual < 1) paginaAtual = 1;
 
   const textoBuscado = busca.trim();

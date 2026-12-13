@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
+import type { Donatario } from "@/types/pageTypes";
 
 // Aba "Donatários": escolhe um donatário da ONG e vincula à campanha.
 // Salva em POST /api/v1/campanhas/{id}/donatarios.
@@ -10,13 +11,19 @@ import Button from "@/(components)/ui/Button";
 //
 // Uso: <FormVincularDonatario idCampanha="12" donatarios={[{ id_donatario: "3", nome: "Família Silva" }]} />
 
-export default function FormVincularDonatario({ idCampanha, donatarios }) {
+export default function FormVincularDonatario({
+  idCampanha,
+  donatarios,
+}: {
+  idCampanha: string;
+  donatarios: Donatario[];
+}) {
   const router = useRouter();
   const [escolhido, setEscolhido] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  async function vincular(evento) {
+  async function vincular(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setCarregando(true);

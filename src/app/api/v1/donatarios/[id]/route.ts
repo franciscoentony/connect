@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   obterDonatarioDaOng,
   atualizarDonatario,
@@ -8,7 +8,10 @@ import { exigirUsuario } from "@/lib/sessao";
 import { responderErro } from "@/lib/erros";
 import { lerJson, lerId } from "@/lib/requisicao";
 
-export async function GET(_request, { params }) {
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idDonatario = lerId(id);
@@ -20,7 +23,10 @@ export async function GET(_request, { params }) {
   }
 }
 
-export async function PATCH(request, { params }) {
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idDonatario = lerId(id);
@@ -37,7 +43,10 @@ export async function PATCH(request, { params }) {
   }
 }
 
-export async function DELETE(_request, { params }) {
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const { id } = await params;
     const idDonatario = lerId(id);

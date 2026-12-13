@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import Header from "@/(components)/base/(public)/Header";
 import Footer from "@/(components)/base/(public)/Footer";
@@ -18,7 +18,7 @@ import CampaignCard from "@/(components)/ui/CampaignCard";
 // Vitrine dos componentes do Design System (http://localhost:3000/componentes).
 // Serve para conferir o visual no claro e no escuro (botão da lua no menu).
 
-function Secao({ titulo, children }) {
+function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
       <h2 className="text-2xl font-semibold text-neutral-900">{titulo}</h2>
@@ -37,7 +37,7 @@ export default function Componentes() {
         <h1 className="text-5xl font-bold text-neutral-900">Componentes</h1>
 
         <Secao titulo="Header logado">
-          <Header usuario={{ nome: "Entony" }} />
+          <Header usuario={{ nome: "Entony", tipo: "doador" }} />
         </Secao>
 
         <Secao titulo="Botões">
@@ -54,14 +54,16 @@ export default function Componentes() {
 
         <Secao titulo="Chips de status">
           <div className="flex flex-wrap gap-3">
-            {[
-              "Pendente",
-              "Confirmada",
-              "Cancelada",
-              "Rascunho",
-              "Ativa",
-              "Encerrada",
-            ].map((s) => (
+            {(
+              [
+                "Pendente",
+                "Confirmada",
+                "Cancelada",
+                "Rascunho",
+                "Ativa",
+                "Encerrada",
+              ] as const
+            ).map((s) => (
               <Chip key={s} status={s} />
             ))}
           </div>
@@ -165,9 +167,9 @@ export default function Componentes() {
 
         <Secao titulo="Painel da ONG">
           <div className="flex gap-6 rounded-3xl bg-painel p-6">
-            <Sidebar ativo="campanhas" />
+            <Sidebar />
             <div className="flex-1">
-              <Topbar usuario={{ nome: "Entony" }} />
+              <Topbar usuario={{ nome: "Entony", tipo: "ong" }} />
             </div>
           </div>
         </Secao>

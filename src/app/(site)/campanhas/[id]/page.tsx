@@ -10,7 +10,7 @@ import {
   faCircleCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import Button from "@/(components)/ui/Button";
-import Chip from "@/(components)/ui/Chip";
+import Chip, { type StatusDoChip } from "@/(components)/ui/Chip";
 import QueroDoar from "@/(components)/base/(public)/QueroDoar";
 import GaleriaCampanha from "@/(components)/base/(public)/GaleriaCampanha";
 import {
@@ -25,27 +25,33 @@ import { buscarOngPublica } from "@/models/usuarios";
 import { lerSessao } from "@/lib/sessao";
 import { ehIdValido } from "@/lib/requisicao";
 import { formatarCnpj, formatarData, diasAte } from "@/lib/formatar";
+import type { StatusDaCampanha } from "@/types/dominio";
+import type { ParamsComId } from "@/types/pageTypes";
 
 // Página de detalhe da campanha: /campanhas/12
 // É um componente de servidor: busca os dados direto nos models do backend,
 // com a mesma regra da API (rascunho e cancelada só aparecem para a ONG dona).
 
 // o status vem da API em minúsculo; o Chip usa com a primeira letra maiúscula
-const STATUS = {
+const STATUS: Record<StatusDaCampanha, StatusDoChip> = {
   rascunho: "Rascunho",
   ativa: "Ativa",
   encerrada: "Encerrada",
   cancelada: "Cancelada",
 };
 
-function reais(valor: Number) {
+function reais(valor: string | number) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });
 }
 
-export default async function DetalheCampanha({ params }) {
+export default async function DetalheCampanha({
+  params,
+}: {
+  params: ParamsComId;
+}) {
   const { id } = await params;
   if (!ehIdValido(id)) notFound();
 
@@ -86,7 +92,10 @@ export default async function DetalheCampanha({ params }) {
 
   // a meta é opcional: sem meta, não tem barra nem porcentagem
   const porcentagem = campanha.meta
-    ? Math.min(100, Math.round((campanha.arrecadado / campanha.meta) * 100))
+    ? Math.min(
+        100,
+        Math.round((Number(campanha.arrecadado) / Number(campanha.meta)) * 100),
+      )
     : null;
   const criadaEm = new Date(campanha.criado_em).toLocaleDateString("pt-BR");
 

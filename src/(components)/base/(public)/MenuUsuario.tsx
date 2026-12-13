@@ -11,6 +11,7 @@ import {
   opcoesDaConta,
   sairDaConta,
 } from "@/(components)/base/(public)/opcoesDaConta";
+import type { UsuarioMenu } from "@/types/pageTypes";
 
 // Botão "Olá, {nome}!" que abre o menu da conta.
 // Feito com o Dropdown do HeroUI: já vem com teclado (setas, Enter, Esc),
@@ -22,18 +23,24 @@ import {
 //
 // Uso: <MenuUsuario usuario={{ nome: "Entony", tipo: "ong", foto_url: null }} />
 
-export default function MenuUsuario({ usuario, nomeNoCelular = true }) {
+export default function MenuUsuario({
+  usuario,
+  nomeNoCelular = true,
+}: {
+  usuario: UsuarioMenu;
+  nomeNoCelular?: boolean;
+}) {
   const router = useRouter();
   const opcoes = opcoesDaConta(usuario.tipo);
 
   // "chave" é o id do item escolhido no menu
-  function aoEscolher(chave) {
+  function aoEscolher(chave: string | number) {
     if (chave === "sair") {
       sairDaConta(router);
       return;
     }
     const opcao = opcoes.find((item) => item.chave === chave);
-    router.push(opcao.href);
+    router.push(opcao!.href);
   }
 
   return (

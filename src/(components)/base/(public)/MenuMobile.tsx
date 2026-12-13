@@ -11,6 +11,7 @@ import {
   faRightFromBracket,
 } from "@fortawesome/free-solid-svg-icons";
 import Logo from "@/(components)/ui/Logo";
+import type { LinkDoMenu, UsuarioMenu } from "@/types/pageTypes";
 import ThemeToggle from "@/(components)/ui/ThemeToggle";
 import {
   opcoesDaConta,
@@ -23,7 +24,13 @@ import {
 //
 // Uso: <MenuMobile links={[["Início", "/"], ...]} usuario={usuario} />
 
-export default function MenuMobile({ links, usuario }) {
+export default function MenuMobile({
+  links,
+  usuario,
+}: {
+  links: LinkDoMenu[];
+  usuario?: UsuarioMenu | null;
+}) {
   const [aberto, setAberto] = useState(false);
   const caminho = usePathname();
   const router = useRouter();
@@ -36,7 +43,7 @@ export default function MenuMobile({ links, usuario }) {
   // fecha com a tecla Esc
   useEffect(() => {
     if (!aberto) return;
-    function aoApertarTecla(evento) {
+    function aoApertarTecla(evento: KeyboardEvent) {
       if (evento.key === "Escape") setAberto(false);
     }
     window.addEventListener("keydown", aoApertarTecla);

@@ -6,7 +6,7 @@ import BotaoEnviarFoto from "@/(components)/base/(ong)/BotaoEnviarFoto";
 //
 // Uso: <FotoPerfil fotoUrl={usuario.foto_url} />  (null = ainda sem foto)
 
-export default function FotoPerfil({ fotoUrl }) {
+export default function FotoPerfil({ fotoUrl }: { fotoUrl: string | null }) {
   return (
     <section className="flex w-full max-w-140 items-center gap-6 rounded-2xl bg-neutral-0 p-6 shadow-suave">
       <img

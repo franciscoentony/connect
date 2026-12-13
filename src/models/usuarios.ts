@@ -1,15 +1,9 @@
 import bcrypt from "bcryptjs";
+import type { DatabaseError } from "pg";
+import type { DadosJson } from "@/types/dominio";
 import pool, { query } from "infra/database";
 import { ErroDeNegocio } from "@/lib/erros";
 import { urlDaFotoDoPerfil, urlDaFotoDaOng } from "@/lib/imagem";
-
-interface DadosValidacao {
-  tipo: string;
-  email: string;
-  nome: string;
-  senha: string;
-  cnpj: string | number;
-}
 
 // Quanto maior, mais lento (e mais difícil de quebrar) é o hash da senha.
 const CUSTO_DO_HASH = 12;
@@ -27,7 +21,7 @@ const ERRO_VALOR_DUPLICADO = "23505";
 
 // ---------- login ----------
 
-export async function autenticar(dados: DadosValidacao) {
+export async function autenticar(dados: DadosJson) {
   const email = normalizarEmail(dados?.email);
   const senha = String(dados?.senha ?? "");
 
@@ -182,13 +176,13 @@ export async function buscarOngPublica(id: string | number) {
 
 // ---------- cadastro ----------
 
-function normalizarEmail(email: string) {
+function normalizarEmail(email: unknown) {
   return String(email ?? "")
     .trim()
     .toLowerCase();
 }
 
-function validarNome(valor: string) {
+function validarNome(valor: unknown) {
   const nome: string = String(valor ?? "").trim();
   if (nome.length < 2 || nome.length > 150) {
     throw new ErroDeNegocio("nome deve ter entre 2 e 150 caracteres");
@@ -241,7 +235,7 @@ function validarSite(valor: unknown) {
   return texto;
 }
 
-function validar(dados: DadosValidacao) {
+function validar(dados: DadosJson) {
   const tipo = dados?.tipo;
   const email = normalizarEmail(dados?.email);
   const senha = String(dados?.senha ?? "");
@@ -275,7 +269,7 @@ function validar(dados: DadosValidacao) {
 }
 
 // Cria o usuário (e-mail, senha, tipo) e o perfil dele (tabela ong ou doador).
-export async function criarUsuario(dados: DadosValidacao) {
+export async function criarUsuario(dados: DadosJson) {
   const { tipo, email, senha, nome, cnpj } = validar(dados);
   const senhaHash = await bcrypt.hash(senha, CUSTO_DO_HASH);
 
@@ -312,8 +306,9 @@ export async function criarUsuario(dados: DadosValidacao) {
   } catch (error) {
     await conexao.query("ROLLBACK");
 
-    if (error.code === ERRO_VALOR_DUPLICADO) {
-      if (error.constraint === "ong_cnpj_key") {
+    const erroPg = error as DatabaseError;
+    if (erroPg.code === ERRO_VALOR_DUPLICADO) {
+      if (erroPg.constraint === "ong_cnpj_key") {
         throw new ErroDeNegocio("CNPJ já cadastrado", 409);
       }
       throw new ErroDeNegocio("e-mail já cadastrado", 409);

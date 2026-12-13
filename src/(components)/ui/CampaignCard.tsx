@@ -3,8 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart, faShareFromSquare } from "@fortawesome/free-solid-svg-icons";
 import Chip from "@/(components)/ui/Chip";
 import Button from "@/(components)/ui/Button";
-import { StatusCampanha, TypeCampaingCard } from "@/types/pageTypes";
-import { VariantesButton } from "@/types/pageTypes";
+import type { TypeCampaingCard } from "@/types/pageTypes";
 
 // Card da lista de campanhas (Início e página da ONG).
 // Os campos batem com o que a API devolve em GET /api/v1/campanhas.
@@ -30,7 +29,7 @@ export default function CampaignCard({
   cidade,
   arrecadado = 0,
   meta,
-  status = StatusCampanha.ativa,
+  status = "Ativa",
   imagem,
   href,
 }: TypeCampaingCard) {
@@ -41,7 +40,7 @@ export default function CampaignCard({
 
   const botao = (
     <Button
-      variante={VariantesButton.suave}
+      variante="suave"
       className="hover:bg-primary-500 hover:text-white duration-300 ease"
       larguraTotal
     >

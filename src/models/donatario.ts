@@ -1,4 +1,6 @@
 import { query } from "infra/database";
+import type { DatabaseError } from "pg";
+import type { DadosJson, PaginacaoParams } from "@/types/dominio";
 import { ErroDeNegocio } from "@/lib/erros";
 import { ehIdValido, respostaPaginada } from "@/lib/requisicao";
 import { obterCampanhaDaOng, campanhaFinalizada } from "@/models/campanha";
@@ -11,7 +13,7 @@ const ERRO_VALOR_DUPLICADO = "23505";
 
 // ---------- validação ----------
 
-function validarNome(valor) {
+function validarNome(valor: unknown) {
   const nome = String(valor ?? "").trim();
   if (nome.length < 2 || nome.length > 150) {
     throw new ErroDeNegocio("nome deve ter entre 2 e 150 caracteres");
@@ -20,7 +22,7 @@ function validarNome(valor) {
 }
 
 // O contato é opcional: vazio vira null.
-function validarContato(valor) {
+function validarContato(valor: unknown) {
   const contato = String(valor ?? "").trim();
   if (contato === "") {
     return null;
@@ -33,7 +35,7 @@ function validarContato(valor) {
 
 // ---------- donatários ----------
 
-export async function criarDonatario(idOng, dados) {
+export async function criarDonatario(idOng: string, dados: DadosJson) {
   const nome = validarNome(dados?.nome);
   const contato = validarContato(dados?.contato);
 
@@ -46,7 +48,10 @@ export async function criarDonatario(idOng, dados) {
   return result.rows[0];
 }
 
-export async function listarDonatarios(idOng, { limite, pagina }) {
+export async function listarDonatarios(
+  idOng: string,
+  { limite, pagina }: PaginacaoParams,
+) {
   const contagem = await query(
     "SELECT COUNT(*) AS total FROM donatario WHERE id_ong = $1",
     [idOng],
@@ -66,7 +71,7 @@ export async function listarDonatarios(idOng, { limite, pagina }) {
 // Busca um donatário da ONG logada.
 // Se não existe ou é de outra ONG, responde 404 nos dois casos, para não
 // revelar que o donatário de outra ONG existe.
-export async function obterDonatarioDaOng(id, idOng) {
+export async function obterDonatarioDaOng(id: string, idOng: string) {
   const result = await query(
     `SELECT id_donatario, nome, contato, criado_em FROM donatario
      WHERE id_donatario = $1 AND id_ong = $2`,
@@ -79,7 +84,11 @@ export async function obterDonatarioDaOng(id, idOng) {
 }
 
 // Altera nome e/ou contato. Os campos não enviados continuam iguais.
-export async function atualizarDonatario(id, idOng, dados) {
+export async function atualizarDonatario(
+  id: string,
+  idOng: string,
+  dados: DadosJson,
+) {
   const veioNome = dados?.nome !== undefined;
   const veioContato = dados?.contato !== undefined;
 
@@ -110,7 +119,7 @@ export async function atualizarDonatario(id, idOng, dados) {
 }
 
 // Só apaga se o donatário não estiver vinculado a nenhuma campanha.
-export async function removerDonatario(id, idOng) {
+export async function removerDonatario(id: string, idOng: string) {
   await obterDonatarioDaOng(id, idOng); // 404 se não for da ONG
 
   const vinculos = await query(
@@ -130,9 +139,9 @@ export async function removerDonatario(id, idOng) {
 // ---------- vínculo entre campanha e donatário ----------
 
 export async function listarDonatariosDaCampanha(
-  idCampanha,
-  idOng,
-  { limite, pagina },
+  idCampanha: string,
+  idOng: string,
+  { limite, pagina }: PaginacaoParams,
 ) {
   await obterCampanhaDaOng(idCampanha, idOng); // 404 ou 403 se não for da ONG
 
@@ -154,7 +163,11 @@ export async function listarDonatariosDaCampanha(
   return respostaPaginada(result.rows, total, { limite, pagina });
 }
 
-export async function vincularDonatario(idCampanha, idOng, dados) {
+export async function vincularDonatario(
+  idCampanha: string,
+  idOng: string,
+  dados: DadosJson,
+) {
   const idDonatario = String(dados?.id_donatario ?? "");
   if (!ehIdValido(idDonatario)) {
     throw new ErroDeNegocio("id_donatario é obrigatório");
@@ -177,7 +190,7 @@ export async function vincularDonatario(idCampanha, idOng, dados) {
     );
   } catch (error) {
     // A chave primária é (id_campanha, id_donatario): vincular duas vezes dá erro.
-    if (error.code === ERRO_VALOR_DUPLICADO) {
+    if ((error as DatabaseError).code === ERRO_VALOR_DUPLICADO) {
       throw new ErroDeNegocio("donatário já vinculado a esta campanha", 409);
     }
     throw error;
@@ -186,7 +199,11 @@ export async function vincularDonatario(idCampanha, idOng, dados) {
   return donatario;
 }
 
-export async function desvincularDonatario(idCampanha, idDonatario, idOng) {
+export async function desvincularDonatario(
+  idCampanha: string,
+  idDonatario: string,
+  idOng: string,
+) {
   const campanha = await obterCampanhaDaOng(idCampanha, idOng); // 404 ou 403
   if (campanhaFinalizada(campanha)) {
     throw new ErroDeNegocio(

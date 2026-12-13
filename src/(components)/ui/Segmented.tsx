@@ -8,12 +8,20 @@ import { Tabs } from "@heroui/react";
 // Uso:
 //   <Segmented opcoes={["Doador", "ONG"]} aoMudar={(opcao) => console.log(opcao)} />
 
-export default function Segmented({ opcoes, inicial = opcoes[0], aoMudar }) {
+export default function Segmented({
+  opcoes,
+  inicial = opcoes[0],
+  aoMudar,
+}: {
+  opcoes: string[];
+  inicial?: string;
+  aoMudar?: (opcao: string) => void;
+}) {
   return (
     <Tabs
       className="w-full"
       defaultSelectedKey={inicial}
-      onSelectionChange={(chave) => aoMudar && aoMudar(chave)}
+      onSelectionChange={(chave) => aoMudar && aoMudar(chave as string)}
     >
       <Tabs.ListContainer className="w-full">
         <Tabs.List

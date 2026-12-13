@@ -27,7 +27,7 @@ export function lerVoltar() {
 
 // Monta o link para outra tela de login mantendo o ?voltar=.
 // Uso: <Link href={comVoltar("/criar-conta", voltar)}>
-export function comVoltar(caminho, voltar) {
+export function comVoltar(caminho: string, voltar: string | null) {
   if (!voltar) return caminho;
   return `${caminho}?voltar=${encodeURIComponent(voltar)}`;
 }

@@ -1,6 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Table as HeroTable } from "@heroui/react";
+
+interface Coluna {
+  titulo: string;
+  chave: string;
+}
 
 // Tabela simples, feita com a Table do HeroUI.
 // colunas: [{ titulo: "Campanha", chave: "campanha" }, ...]
@@ -8,7 +14,15 @@ import { Table as HeroTable } from "@heroui/react";
 // O valor de cada célula pode ser texto ou um componente (Chip, Button...).
 // A primeira coluna aparece em destaque.
 
-export default function Table({ colunas, linhas, rotulo = "Tabela" }) {
+export default function Table({
+  colunas,
+  linhas,
+  rotulo = "Tabela",
+}: {
+  colunas: Coluna[];
+  linhas: Record<string, ReactNode>[];
+  rotulo?: string;
+}) {
   return (
     <HeroTable className="w-full overflow-hidden rounded-2xl bg-neutral-0 shadow-suave">
       <HeroTable.ScrollContainer>

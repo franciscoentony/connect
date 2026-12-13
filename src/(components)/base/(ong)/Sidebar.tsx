@@ -57,7 +57,7 @@ export default function Sidebar() {
 
   // "Dashboard" só fica ativo na página exata; os outros ficam ativos
   // também nas páginas de dentro deles (ex.: /dashboard/campanhas/12).
-  function estaAtivo(href) {
+  function estaAtivo(href: string) {
     if (href === "/dashboard") return caminho === "/dashboard";
     return caminho.startsWith(href);
   }

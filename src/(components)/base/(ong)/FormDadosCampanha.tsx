@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
 import Input from "@/(components)/ui/Input";
+import type { CampanhaType } from "@/types/dominio";
 
 // Aba "Dados" do gerenciar campanha: edita título, meta, descrição e o
 // último dia para doar. A descrição é obrigatória para publicar.
@@ -13,12 +14,18 @@ import Input from "@/(components)/ui/Input";
 // Uso: <FormDadosCampanha campanha={campanha} bloqueado={false} />
 
 // "5000.00" (como vem da API) vira "5.000,00" (como a pessoa lê)
-function metaParaTela(meta) {
+function metaParaTela(meta: string | null) {
   if (!meta) return "";
   return Number(meta).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 }
 
-export default function FormDadosCampanha({ campanha, bloqueado }) {
+export default function FormDadosCampanha({
+  campanha,
+  bloqueado,
+}: {
+  campanha: CampanhaType;
+  bloqueado: boolean;
+}) {
   const router = useRouter();
   const [titulo, setTitulo] = useState(campanha.titulo);
   const [meta, setMeta] = useState(metaParaTela(campanha.meta));
@@ -29,7 +36,7 @@ export default function FormDadosCampanha({ campanha, bloqueado }) {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  async function salvar(evento) {
+  async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setMensagem("");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
@@ -9,6 +9,8 @@ import Chip from "@/(components)/ui/Chip";
 import Input from "@/(components)/ui/Input";
 import Modal from "@/(components)/ui/Modal";
 import Segmented from "@/(components)/ui/Segmented";
+import type { StatusDaCampanha, TipoUsuario } from "@/types/dominio";
+import type { MetodoDePagamento } from "@/types/pageTypes";
 
 // Botão "Quero doar" da página da campanha + o modal de doação.
 // Muda conforme quem está vendo:
@@ -27,6 +29,13 @@ export default function QueroDoar({
   tipoUsuario,
   metodos,
   prazoEncerrado = false,
+}: {
+  idCampanha: string;
+  titulo: string;
+  status: StatusDaCampanha;
+  tipoUsuario?: TipoUsuario | null;
+  metodos: MetodoDePagamento[];
+  prazoEncerrado?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   const [tipo, setTipo] = useState("Dinheiro"); // "Dinheiro" ou "Item"
@@ -78,7 +87,7 @@ export default function QueroDoar({
     setErro("");
   }
 
-  async function doar(evento) {
+  async function doar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); // não recarrega a página
     setErro("");
     setCarregando(true);

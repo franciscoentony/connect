@@ -2,10 +2,11 @@ import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import Logo from "@/(components)/ui/Logo";
+import type { LayoutRoot } from "@/types/pageTypes";
 
 // Telas de Entrar e Criar conta: sem o menu do site,
 // só a logo e o "Voltar" no canto, como no Figma.
-export default function AuthLayout({ children }) {
+export default function AuthLayout({ children }: LayoutRoot) {
   return (
     <main className="relative flex min-h-screen w-full flex-col items-center px-4">
       <img

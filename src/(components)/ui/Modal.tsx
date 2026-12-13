@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Modal as HeroModal } from "@heroui/react";
 
 // Janela por cima da página, com fundo escurecido, feita com o Modal do HeroUI.
@@ -16,6 +17,12 @@ export default function Modal({
   titulo,
   subtitulo,
   children,
+}: {
+  aberto: boolean;
+  aoFechar: () => void;
+  titulo: ReactNode;
+  subtitulo?: ReactNode;
+  children: ReactNode;
 }) {
   return (
     <HeroModal.Backdrop

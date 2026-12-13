@@ -9,7 +9,8 @@ import { buscarUsuarioPorId } from "@/models/usuarios";
 // Mostra a foto e os dados da conta; só a foto e o nome podem ser alterados.
 
 export default async function MeuPerfil() {
-  const sessao = await lerSessao();
+  // o layout do /dashboard já garantiu que há uma ONG logada
+  const sessao = (await lerSessao())!;
   const usuario = await buscarUsuarioPorId(sessao.id_usuario);
   const membroDesde = new Date(usuario.criado_em).toLocaleDateString("pt-BR", {
     month: "long",

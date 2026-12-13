@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import type { FotoRecebida } from "@/types/dominio";
 import { ErroDeNegocio } from "@/lib/erros";
 
 // Ajudantes para receber e devolver fotos (perfil e campanhas).
@@ -13,7 +14,7 @@ export const TAMANHO_MAXIMO = 2 * 1024 * 1024; // 2 MB
 // Os primeiros bytes de cada formato de imagem (a "assinatura" do arquivo).
 // Conferimos os bytes em vez de confiar no nome ou no tipo que o navegador
 // diz: assim ninguém consegue enviar um HTML ou um script disfarçado de foto.
-function descobrirTipo(bytes) {
+function descobrirTipo(bytes: Buffer) {
   const ehJpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (ehJpg) return "image/jpeg";
 
@@ -33,7 +34,7 @@ function descobrirTipo(bytes) {
 
 // Lê o campo "foto" de um formulário (multipart/form-data).
 // Devolve { conteudo, tipo } ou lança 400/413.
-export async function lerFoto(request) {
+export async function lerFoto(request: NextRequest): Promise<FotoRecebida> {
   // Recusa logo pelo tamanho declarado, antes de ler o arquivo inteiro.
   // (+ 10 KB de folga para o resto do formulário)
   const tamanhoDeclarado = Number(request.headers.get("content-length"));
@@ -66,7 +67,7 @@ export async function lerFoto(request) {
 }
 
 // Responde com os bytes da imagem (em vez de JSON).
-export function responderFoto(foto) {
+export function responderFoto(foto: FotoRecebida) {
   return new NextResponse(foto.conteudo, {
     headers: {
       "Content-Type": foto.tipo,
@@ -84,17 +85,23 @@ export function responderFoto(foto) {
 
 // Foto de perfil de quem está logado. O "?v=" muda quando a foto muda, para o
 // navegador não mostrar a foto antiga guardada no cache.
-export function urlDaFotoDoPerfil(atualizadoEm) {
+export function urlDaFotoDoPerfil(atualizadoEm: string | number | Date) {
   return `/api/v1/perfil/foto?v=${new Date(atualizadoEm).getTime()}`;
 }
 
 // Foto de perfil de uma ONG, para as páginas públicas.
-export function urlDaFotoDaOng(idOng, atualizadoEm) {
+export function urlDaFotoDaOng(
+  idOng: string,
+  atualizadoEm: string | number | Date,
+) {
   return `/api/v1/ongs/${idOng}/foto?v=${new Date(atualizadoEm).getTime()}`;
 }
 
 // Foto de campanha. Ela nunca muda (para trocar, apaga e envia outra),
 // então não precisa de "?v=".
-export function urlDaFotoDaCampanha(idCampanha, idFoto) {
+export function urlDaFotoDaCampanha(
+  idCampanha: string,
+  idFoto: string | number,
+) {
   return `/api/v1/campanhas/${idCampanha}/fotos/${idFoto}`;
 }

@@ -4,6 +4,8 @@ import {
   faPlus,
   faHandHoldingHeart,
 } from "@fortawesome/free-solid-svg-icons";
+import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import type { TipoUsuario } from "@/types/dominio";
 
 // Opções do menu da conta ("Olá, {nome}!"), por tipo de usuário.
 // Usadas no menu suspenso (MenuUsuario) e na gaveta do celular (MenuMobile).
@@ -44,13 +46,13 @@ const OPCOES = {
   ],
 };
 
-export function opcoesDaConta(tipo) {
+export function opcoesDaConta(tipo: TipoUsuario) {
   return OPCOES[tipo] || [];
 }
 
 // Encerra a sessão (apaga o cookie) e volta para o início.
 // Uso: <button onClick={() => sairDaConta(router)}>Sair da conta</button>
-export async function sairDaConta(router) {
+export async function sairDaConta(router: AppRouterInstance) {
   await fetch("/api/v1/sessao", { method: "DELETE" });
   router.push("/");
   router.refresh();

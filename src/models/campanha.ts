@@ -4,10 +4,14 @@ import { respostaPaginada } from "@/lib/requisicao";
 import { urlDaFotoDaCampanha } from "@/lib/imagem";
 import type {
   CampanhaType,
+  DadosJson,
   DadosDeLocal,
+  LinhaCampanha,
   LocalEntregaType,
+  PaginacaoParams,
+  Sessao,
+  StatusDaCampanha,
 } from "@/types/dominio";
-import { StatusCampanha } from "@/types/pageTypes";
 
 interface FiltrosCampanha {
   busca?: string;
@@ -15,15 +19,10 @@ interface FiltrosCampanha {
   todosOsStatus?: boolean;
 }
 
-interface PaginacaoParams {
-  limite?: number;
-  pagina?: number;
-}
-
 // Para qual status cada status pode mudar.
 // Ex.: uma campanha "rascunho" pode virar "ativa" ou "cancelada".
 // "encerrada" e "cancelada" são finais: não mudam mais.
-const PROXIMOS_STATUS = {
+const PROXIMOS_STATUS: Record<StatusDaCampanha, string[]> = {
   rascunho: ["ativa", "cancelada"],
   ativa: ["encerrada", "cancelada"],
   encerrada: [],
@@ -31,14 +30,11 @@ const PROXIMOS_STATUS = {
 };
 
 export function campanhaFinalizada(campanha: CampanhaType) {
-  return (
-    campanha.status === String(StatusCampanha.encerrada) ||
-    campanha.status === String(StatusCampanha.cancelada)
-  );
+  return campanha.status === "encerrada" || campanha.status === "cancelada";
 }
 
 // Data de hoje no horário de Brasília, no formato "2026-12-24".
-// (O servidor roda em UTC: às 22h de Brasília ezle já estaria "amanhã".)
+// (O servidor roda em UTC: às 22h de Brasília ele já estaria "amanhã".)
 export function hojeNoBrasil() {
   return new Date().toLocaleDateString("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -47,8 +43,8 @@ export function hojeNoBrasil() {
 
 // A campanha tem data de término e ela já passou?
 // Comparar texto "AAAA-MM-DD" funciona porque a ordem das letras é a das datas.
-export function campanhaTerminou(campanha) {
-  return Boolean(campanha.termina_em) && campanha.termina_em < hojeNoBrasil();
+export function campanhaTerminou(campanha: CampanhaType) {
+  return Boolean(campanha.termina_em) && campanha.termina_em! < hojeNoBrasil();
 }
 
 // SELECT usado por todas as buscas de campanha.
@@ -79,7 +75,7 @@ const SELECT_CAMPANHA = `
 
 // Troca o "id_foto_capa" pela URL pronta para usar no <img src="...">.
 // Sem foto, "capa_url" fica null (o frontend mostra um fundo cinza).
-function adicionarCapa(linha) {
+function adicionarCapa(linha: LinhaCampanha) {
   const { id_foto_capa, ...campanha } = linha;
   campanha.capa_url = null;
   if (id_foto_capa) {
@@ -90,7 +86,7 @@ function adicionarCapa(linha) {
 
 // ---------- validação ----------
 
-function validarTitulo(valor) {
+function validarTitulo(valor: unknown) {
   const titulo = String(valor ?? "").trim();
   if (titulo.length < 3 || titulo.length > 150) {
     throw new ErroDeNegocio("título deve ter entre 3 e 150 caracteres");
@@ -100,7 +96,7 @@ function validarTitulo(valor) {
 
 // Opcional na criação e no rascunho; obrigatória para publicar.
 // Vazia vira null.
-function validarDescricao(valor) {
+function validarDescricao(valor: unknown) {
   const descricao = String(valor ?? "").trim();
   if (descricao === "") {
     return null;
@@ -112,7 +108,7 @@ function validarDescricao(valor) {
 }
 
 // Último dia para doar, no formato "2026-12-24". Opcional: vazia vira null.
-function validarTerminaEm(valor) {
+function validarTerminaEm(valor: unknown) {
   if (valor === null || valor === undefined || valor === "") {
     return null;
   }
@@ -133,7 +129,7 @@ function validarTerminaEm(valor) {
 }
 
 // A meta é opcional: vazia vira null (campanha sem meta).
-function validarMeta(valor) {
+function validarMeta(valor: unknown) {
   if (valor === null || valor === undefined || valor === "") {
     return null;
   }
@@ -163,7 +159,7 @@ function validarLocal(dados: unknown): LocalEntregaType {
 
 // ---------- leitura ----------
 
-export async function buscarCampanha(id) {
+export async function buscarCampanha(id: string) {
   const result = await query(
     `${SELECT_CAMPANHA} WHERE campanha.id_campanha = $1`,
     [id],
@@ -234,7 +230,7 @@ export async function listarCampanhas(
 // - ativa e encerrada: qualquer pessoa;
 // - rascunho e cancelada: só a ONG dona. Para os outros, finge que não
 //   existe (404), para não revelar que ela existe.
-export async function obterCampanhaVisivel(id, sessao) {
+export async function obterCampanhaVisivel(id: string, sessao: Sessao | null) {
   const campanha = await buscarCampanha(id);
   if (!campanha) {
     throw new ErroDeNegocio("campanha não encontrada", 404);
@@ -251,7 +247,7 @@ export async function obterCampanhaVisivel(id, sessao) {
 
 // Busca uma campanha que a ONG logada quer alterar.
 // 404 se não existe; 403 se existe mas é de outra ONG.
-export async function obterCampanhaDaOng(id, idOng) {
+export async function obterCampanhaDaOng(id: string, idOng: string) {
   const campanha = await buscarCampanha(id);
   if (!campanha) {
     throw new ErroDeNegocio("campanha não encontrada", 404);
@@ -264,7 +260,7 @@ export async function obterCampanhaDaOng(id, idOng) {
 
 // ---------- escrita ----------
 
-export async function criarCampanha(idOng, dados) {
+export async function criarCampanha(idOng: string, dados: DadosJson) {
   const titulo = validarTitulo(dados?.titulo);
   const meta = validarMeta(dados?.meta);
   const descricao = validarDescricao(dados?.descricao);
@@ -282,7 +278,11 @@ export async function criarCampanha(idOng, dados) {
 
 // Altera título, meta, descrição, término e/ou status.
 // Os campos não enviados continuam iguais.
-export async function atualizarCampanha(id, idOng, dados) {
+export async function atualizarCampanha(
+  id: string,
+  idOng: string,
+  dados: DadosJson,
+) {
   const atual = await obterCampanhaDaOng(id, idOng);
 
   if (campanhaFinalizada(atual)) {
@@ -328,13 +328,13 @@ export async function atualizarCampanha(id, idOng, dados) {
     terminaEm = validarTerminaEm(dados.termina_em);
   }
   if (veioStatus) {
-    if (!PROXIMOS_STATUS[atual.status].includes(dados.status)) {
+    if (!PROXIMOS_STATUS[atual.status].includes(dados.status as string)) {
       throw new ErroDeNegocio(
         `não é possível passar de '${atual.status}' para '${dados.status}'`,
         409,
       );
     }
-    status = dados.status;
+    status = dados.status as StatusDaCampanha;
   }
 
   // O doador precisa saber para que é a doação antes de doar.
@@ -362,7 +362,7 @@ export async function atualizarCampanha(id, idOng, dados) {
 
 // ---------- locais de entrega ----------
 
-export async function listarLocais(idCampanha) {
+export async function listarLocais(idCampanha: string) {
   const result = await query(
     `SELECT id_local, endereco, cidade FROM local_entrega
      WHERE id_campanha = $1
