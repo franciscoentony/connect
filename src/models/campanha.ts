@@ -2,6 +2,12 @@ import { query } from "infra/database";
 import { ErroDeNegocio } from "@/lib/erros";
 import { respostaPaginada } from "@/lib/requisicao";
 import { urlDaFotoDaCampanha } from "@/lib/imagem";
+import type {
+  CampanhaType,
+  DadosDeLocal,
+  LocalEntregaType,
+} from "@/types/dominio";
+import { StatusCampanha } from "@/types/pageTypes";
 
 interface FiltrosCampanha {
   busca?: string;
@@ -24,12 +30,15 @@ const PROXIMOS_STATUS = {
   cancelada: [],
 };
 
-export function campanhaFinalizada(campanha) {
-  return campanha.status === "encerrada" || campanha.status === "cancelada";
+export function campanhaFinalizada(campanha: CampanhaType) {
+  return (
+    campanha.status === String(StatusCampanha.encerrada) ||
+    campanha.status === String(StatusCampanha.cancelada)
+  );
 }
 
 // Data de hoje no horário de Brasília, no formato "2026-12-24".
-// (O servidor roda em UTC: às 22h de Brasília ele já estaria "amanhã".)
+// (O servidor roda em UTC: às 22h de Brasília ezle já estaria "amanhã".)
 export function hojeNoBrasil() {
   return new Date().toLocaleDateString("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -137,9 +146,12 @@ function validarMeta(valor) {
   return meta.toFixed(2); // sempre com 2 casas: 1000 vira "1000.00"
 }
 
-function validarLocal(dados) {
-  const endereco = String(dados?.endereco ?? "").trim();
-  const cidade = String(dados?.cidade ?? "").trim();
+function validarLocal(dados: unknown): LocalEntregaType {
+  const campos: DadosDeLocal =
+    typeof dados === "object" && dados !== null ? dados : {};
+
+  const endereco = String(campos.endereco ?? "").trim();
+  const cidade = String(campos.cidade ?? "").trim();
   if (endereco.length < 5 || endereco.length > 255) {
     throw new ErroDeNegocio("endereço deve ter entre 5 e 255 caracteres");
   }
@@ -169,8 +181,8 @@ export async function buscarCampanha(id) {
 // Com "busca", só as campanhas com esse texto no título (sem diferenciar
 // maiúsculas e minúsculas).
 export async function listarCampanhas(
-  { idOng, todosOsStatus, busca }: FiltrosCampanha = {},
-  { limite, pagina }: PaginacaoParams = {},
+  { idOng, todosOsStatus, busca }: FiltrosCampanha,
+  { limite, pagina }: PaginacaoParams,
 ) {
   let filtro: string;
   let valores: (string | number)[];
@@ -360,7 +372,11 @@ export async function listarLocais(idCampanha) {
   return result.rows;
 }
 
-export async function criarLocal(idCampanha, idOng, dados) {
+export async function criarLocal(
+  idCampanha: string,
+  idOng: string,
+  dados: unknown,
+) {
   const { endereco, cidade } = validarLocal(dados);
 
   const campanha = await obterCampanhaDaOng(idCampanha, idOng);
@@ -380,7 +396,11 @@ export async function criarLocal(idCampanha, idOng, dados) {
   return result.rows[0];
 }
 
-export async function removerLocal(idCampanha, idLocal, idOng) {
+export async function removerLocal(
+  idCampanha: string,
+  idLocal: string,
+  idOng: string,
+) {
   await obterCampanhaDaOng(idCampanha, idOng);
 
   const result = await query(
@@ -398,7 +418,7 @@ export async function removerLocal(idCampanha, idLocal, idOng) {
 // - quantas campanhas estão ativas;
 // - quanto já foi arrecadado (só doações em dinheiro CONFIRMADAS);
 // - quantas doações estão esperando a ONG confirmar.
-export async function resumoDoPainel(idOng) {
+export async function resumoDoPainel(idOng: string) {
   const ativas = await query(
     "SELECT COUNT(*) AS total FROM campanha WHERE id_ong = $1 AND status = 'ativa'",
     [idOng],

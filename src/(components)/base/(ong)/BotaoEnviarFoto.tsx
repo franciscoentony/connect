@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
+import { TipoBotaoEnviarFoto } from "@/types/pageTypes";
 
 // Botão que abre o seletor de arquivos e envia a foto escolhida para a API.
 // Depois de enviar, atualiza a página. Se der erro, mostra a mensagem embaixo.
@@ -20,15 +21,15 @@ export default function BotaoEnviarFoto({
   metodo = "POST",
   children,
   ...props
-}) {
+}: TipoBotaoEnviarFoto) {
   const router = useRouter();
   // "ref" guarda o <input type="file"> escondido, para o botão poder clicar nele
-  const seletor = useRef(null);
+  const seletor = useRef<HTMLInputElement>(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  async function enviar(evento) {
-    const arquivo = evento.target.files[0];
+  async function enviar(evento: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const arquivo = evento.target.files?.[0];
     evento.target.value = ""; // permite escolher o mesmo arquivo de novo
     if (!arquivo) return; // a pessoa fechou o seletor sem escolher
 
@@ -73,7 +74,7 @@ export default function BotaoEnviarFoto({
       <Button
         {...props}
         isPending={carregando}
-        onClick={() => seletor.current.click()}
+        onClick={() => seletor.current?.click()}
       >
         {children}
       </Button>

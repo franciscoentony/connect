@@ -1,8 +1,9 @@
 import { ErroDeNegocio } from "@/lib/erros";
+import type { NextRequest } from "next/server";
 
 // Lê o corpo da requisição como JSON.
 // Se o cliente mandar algo que não é JSON, responde 400 em vez de 500.
-export async function lerJson(request) {
+export async function lerJson(request: NextRequest): Promise<unknown> {
   try {
     return await request.json();
   } catch {

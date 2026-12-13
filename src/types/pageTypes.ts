@@ -40,10 +40,22 @@ export enum VariantesButton {
 }
 
 export interface TypeButton extends ComponentProps<typeof HeroButton> {
-  children?: ReactNode;
+  // children?: ReactNode;
   variante?: VariantesButton;
   tamanho?: TamanhosButton;
   larguraTotal?: boolean;
-  onClick?: () => void | MouseEvent<HTMLButtonElement>;
-  className: string;
+  // onClick?: (evento: MouseEvent<HTMLButtonElement>) => void;
+  // className: string;
+}
+
+export interface TipoBotaoAcao extends TypeButton {
+  metodo: string;
+  url: string;
+  corpo: unknown;
+  confirmacao?: string;
+}
+
+export interface TipoBotaoEnviarFoto extends TypeButton {
+  url: string;
+  metodo?: string;
 }

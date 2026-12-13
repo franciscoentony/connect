@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/(components)/ui/Button";
+import { TipoBotaoAcao, TypeButton } from "@/types/pageTypes";
 
 // Botão que chama a API e atualiza a página (Publicar, Confirmar, Remover...).
 // - metodo/url/corpo: a requisição que o botão faz;
@@ -21,7 +22,7 @@ export default function BotaoAcao({
   confirmacao,
   children,
   ...props
-}) {
+}: TipoBotaoAcao) {
   const router = useRouter();
   const [carregando, setCarregando] = useState(false);
 
