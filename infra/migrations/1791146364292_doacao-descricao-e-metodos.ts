@@ -3,12 +3,14 @@
  */
 export const shorthands = undefined;
 
+import type { MigrationBuilder } from "node-pg-migrate";
+
 /**
  * @param pgm {import('node-pg-migrate').MigrationBuilder}
  * @param run {() => void | undefined}
  * @returns {Promise<void> | void}
  */
-export const up = (pgm) => {
+export const up = (pgm: MigrationBuilder) => {
   pgm.sql(`
     ALTER TABLE doacao ADD COLUMN descricao VARCHAR(255);
 
@@ -30,7 +32,7 @@ export const up = (pgm) => {
  * @param run {() => void | undefined}
  * @returns {Promise<void> | void}
  */
-export const down = (pgm) => {
+export const down = (pgm: MigrationBuilder) => {
   pgm.sql(`
     DELETE FROM metodo_pagamento WHERE nome IN ('Pix', 'Cartão de crédito', 'Boleto');
     ALTER TABLE doacao DROP CONSTRAINT doacao_item_exige_descricao;

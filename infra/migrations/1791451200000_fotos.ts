@@ -3,12 +3,14 @@
  */
 export const shorthands = undefined;
 
+import type { MigrationBuilder } from "node-pg-migrate";
+
 /**
  * @param pgm {import('node-pg-migrate').MigrationBuilder}
  * @param run {() => void | undefined}
  * @returns {Promise<void> | void}
  */
-export const up = (pgm) => {
+export const up = (pgm: MigrationBuilder) => {
   // As fotos ficam no próprio banco, numa coluna BYTEA (bytes do arquivo).
   // Assim funcionam igual no computador e na Vercel, sem serviço externo.
   //
@@ -41,7 +43,7 @@ export const up = (pgm) => {
  * @param run {() => void | undefined}
  * @returns {Promise<void> | void}
  */
-export const down = (pgm) => {
+export const down = (pgm: MigrationBuilder) => {
   pgm.sql(`
     DROP TABLE foto_campanha;
     DROP TABLE foto_usuario;

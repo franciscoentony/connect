@@ -3,12 +3,14 @@
  */
 export const shorthands = undefined;
 
+import type { MigrationBuilder } from "node-pg-migrate";
+
 /**
  * @param pgm {import('node-pg-migrate').MigrationBuilder}
  * @param run {() => void | undefined}
  * @returns {Promise<void> | void}
  */
-export const up = (pgm) => {
+export const up = (pgm: MigrationBuilder) => {
   // Todo usuário tem login (tabela usuario) e um perfil, que pode ser de
   // ONG ou de doador (tabelas ong e doador). O perfil usa o mesmo id do usuário.
   //
@@ -52,7 +54,7 @@ export const up = (pgm) => {
  * @param run {() => void | undefined}
  * @returns {Promise<void> | void}
  */
-export const down = (pgm) => {
+export const down = (pgm: MigrationBuilder) => {
   pgm.sql(`
       DROP TABLE doador;
       DROP TABLE ong;
